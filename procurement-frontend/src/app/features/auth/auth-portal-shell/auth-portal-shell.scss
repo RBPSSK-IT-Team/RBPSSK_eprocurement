@@ -1,0 +1,217 @@
+:host { display: block; }
+
+.org-portal {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: clip;
+  background:
+    radial-gradient(820px 440px at 8% 0%, rgba(168, 85, 247, 0.14), transparent 65%),
+    radial-gradient(760px 480px at 94% 96%, rgba(234, 179, 8, 0.12), transparent 60%),
+    linear-gradient(165deg, #fbf9ff 0%, #f4effb 55%, #f9f7fc 100%);
+}
+
+/* ---- Top Bar ---- */
+.org-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  border-bottom: 1px solid var(--n-200);
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(10px);
+}
+
+.org-topbar-inner {
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: max(18px, calc(var(--safe-top) + 8px)) clamp(14px, 2.5vw, 36px) 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+}
+
+.org-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1 1 280px;
+  text-decoration: none;
+}
+
+.org-brand > div {
+  min-width: 0;
+}
+
+.org-top-logo {
+  width: 54px;
+  height: 54px;
+  object-fit: contain;
+  border-radius: 10px;
+  background: #fff;
+  border: 1px solid var(--n-200);
+  padding: 2px;
+  flex: 0 0 auto;
+}
+
+.org-name {
+  font-size: clamp(14px, 13px + 0.25vw, 15.5px);
+  font-weight: 700;
+  color: var(--n-900);
+  line-height: 1.25;
+}
+
+.org-sub {
+  font-size: 12.5px;
+  color: var(--n-500);
+}
+
+.org-top-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.org-top-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 7px 13px;
+  border-radius: var(--r-md);
+  color: var(--n-700);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.org-top-link.active,
+.org-top-link:hover {
+  color: var(--brand-800);
+  background: var(--brand-50);
+}
+
+.org-top-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 7px 15px;
+  border-radius: var(--r-md);
+  background: var(--btn-primary-bg);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: var(--glow);
+}
+
+.org-top-cta:hover {
+  filter: brightness(1.06);
+}
+
+/* ---- Main Centered Auth Card ---- */
+.org-main {
+  flex: 1 1 auto;
+  display: grid;
+  place-items: center;
+  padding: 28px 18px;
+}
+
+.org-auth-card {
+  width: min(480px, 100%);
+  padding: 26px 28px 24px;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(126, 34, 206, 0.08), 0 24px 48px -20px rgba(76, 29, 149, 0.28);
+}
+
+.org-auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 5px;
+  border-radius: var(--r-md);
+  background: var(--n-100);
+  margin-bottom: 20px;
+}
+
+.org-auth-tab {
+  text-align: center;
+  padding: 9px 10px;
+  border-radius: var(--r-sm);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--n-600);
+  text-decoration: none;
+  transition: all var(--dur-fast) var(--ease);
+}
+
+.org-auth-tab.active {
+  background: #fff;
+  color: var(--brand-800);
+  box-shadow: 0 1px 3px rgba(21, 19, 26, 0.08);
+}
+
+.org-footer {
+  background: #1a1326;
+  color: #cfc6e2;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-bottom: var(--safe-bottom);
+}
+
+.org-footer-inner {
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 16px clamp(14px, 2.5vw, 36px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  font-size: 13px;
+}
+
+.org-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+}
+
+.org-footer-links a {
+  color: #e4dff0;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.org-footer-links a:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+
+@media (max-width: 639.98px) {
+  .org-topbar-inner,
+  .org-footer-inner {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+  .org-top-logo { width: 40px; height: 40px; }
+  .org-top-actions { width: 100%; }
+  .org-top-cta { flex: 1 1 auto; }
+  .org-main { align-items: start; padding: 18px 14px 28px; }
+  .org-auth-card { padding: 20px 16px; border-radius: 16px; }
+  .org-footer-inner { justify-content: center; text-align: center; }
+  .org-footer-links { justify-content: center; }
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+  .org-main { align-items: start; }
+}

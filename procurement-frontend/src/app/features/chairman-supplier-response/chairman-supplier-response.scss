@@ -1,0 +1,179 @@
+:host { display: block; }
+
+.page-header .header-left { flex: 1 1 auto; }
+.header-text .eyebrow { margin-bottom: 2px; }
+
+/* ---- Enquiry header ---- */
+.enquiry-header-card {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px;
+  margin-bottom: 14px; padding: 16px 20px; border-radius: var(--r-lg); background: #fff; box-shadow: var(--shadow-card);
+}
+.enquiry-title { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.enquiry-title h2 { font-size: var(--text-xl); overflow-wrap: anywhere; }
+.enquiry-title p { color: var(--n-600); font-size: var(--text-sm); }
+.enquiry-header-card .enquiry-status { display: flex; align-items: center; gap: 10px; }
+.summary-card small { margin-top: 1px; }
+
+/* ---- Decrypt ---- */
+.decrypt-card {
+  display: flex; align-items: center; justify-content: flex-start; gap: 12px;
+  margin-bottom: 16px; padding: 14px 16px; border-radius: var(--r-lg);
+  background: #fff; box-shadow: var(--shadow-card);
+}
+.decrypt-card.decrypted { background: var(--success-100); box-shadow: inset 0 0 0 1px var(--success-border); }
+.decrypted-badge { padding: 5px 12px; font-size: var(--text-sm); }
+
+/* ---- Negotiation ---- */
+.calculation-chip { padding: 8px 12px; border-radius: var(--r-md); background: var(--n-50); box-shadow: inset 0 0 0 1px var(--n-200); }
+.calculation-chip span { display: block; color: var(--n-500); font-size: var(--text-xs); }
+.calculation-chip strong { font-size: var(--text-sm); font-weight: 500; }
+
+.negotiation-table { min-width: 1000px; }
+.negotiation-table th, .negotiation-table td { padding: 10px 12px; }
+.negotiation-table .final-rate-column { width: 150px; }
+.negotiation-table .number-column, .negotiation-table .number-cell { text-align: right; white-space: nowrap; }
+.negotiation-table .action-column { width: 150px; text-align: right; }
+.negotiation-table .discount-column { width: 210px; min-width: 210px; }
+.item-cell { max-width: 280px; white-space: normal; }
+.item-cell span { color: var(--n-500); font-size: var(--text-xs); }
+.item-cell strong { font-weight: 500; }
+.supplier-value, .amount-value, .final-amount-value, .currency-value { font-variant-numeric: tabular-nums; }
+.amount-value, .final-amount-value { color: var(--n-900); }
+.encrypted-value, .encrypted-mobile-value { display: inline-flex; align-items: center; gap: 6px; color: var(--n-500); font-weight: 400; font-size: var(--text-sm); }
+.rate-input-wrapper { position: relative; min-width: 130px; }
+.rate-prefix { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--n-500); pointer-events: none; }
+.final-rate-input { padding-left: 28px; text-align: right; }
+.readonly-quantity { display: flex; flex-direction: column; align-items: flex-end; }
+.readonly-quantity small, .readonly-mobile-value span { color: var(--n-500); font-size: var(--text-xs); }
+
+.difference-value, .mobile-result strong { font-weight: 600; }
+.difference-positive { color: var(--danger-600); }
+.difference-negative { color: var(--success-600); }
+.difference-zero { color: var(--n-600); }
+
+.row-error { display: block; margin-top: 6px; color: var(--danger-600); font-size: var(--text-xs); white-space: normal; }
+.mobile-row-error { margin: 10px 0 0; padding: 8px 10px; border-radius: var(--r-sm); background: var(--danger-100); color: var(--danger-600); font-size: var(--text-sm); }
+
+/* ---- Discount level bar ---- */
+.discount-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px;
+  margin: 0 16px 14px; padding: 12px 14px; border-radius: var(--r-md);
+  background: var(--brand-50); box-shadow: inset 0 0 0 1px var(--brand-100);
+}
+.discount-bar-copy { min-width: 0; flex: 1 1 260px; }
+.discount-bar-copy strong { display: block; color: var(--brand-800); font-size: var(--text-base); }
+.discount-bar-copy span { color: var(--n-600); font-size: var(--text-sm); }
+.discount-bar-copy em { display: block; margin-top: 2px; color: var(--n-500); font-size: var(--text-xs); font-style: normal; }
+.discount-bar-field { flex: 0 1 260px; min-width: 200px; }
+.discount-bar-field label { display: block; margin-bottom: 4px; color: var(--n-600); font-size: var(--text-xs); font-weight: 500; }
+
+/* ---- Item-wise discount entry:  [ ₹ | % ] [ value ]  ---- */
+.discount-cell { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; }
+.unit-toggle { display: inline-flex; flex: 0 0 auto; padding: 2px; border-radius: var(--r-sm); background: var(--n-100); box-shadow: inset 0 0 0 1px var(--n-200); }
+.unit-toggle button {
+  min-width: 30px; height: calc(var(--control-h) - 8px); padding: 0 8px; border: 0; border-radius: calc(var(--r-sm) - 2px);
+  background: transparent; color: var(--n-600); font-size: var(--text-sm); font-weight: 600;
+  transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+.unit-toggle button:hover:not(:disabled):not(.active) { background: #fff; color: var(--brand-700); }
+.unit-toggle button.active { background: var(--brand-700); color: #fff; box-shadow: 0 1px 2px rgba(59, 7, 100, .3); }
+.unit-toggle button:disabled { opacity: .55; cursor: not-allowed; }
+.unit-toggle button:focus-visible { outline: 2px solid var(--brand-600); outline-offset: 1px; }
+.discount-input { width: 92px; min-width: 0; text-align: right; }
+.discount-hint { display: block; margin-top: 4px; color: var(--n-500); font-size: var(--text-xs); text-align: right; line-height: 1.35; }
+.discount-hint strong { color: var(--brand-800); font-weight: 600; }
+
+/* ---- Total row ---- */
+.settlement-panel { margin: 14px 16px 16px; padding: 14px; border-radius: var(--r-md); background: var(--n-25); box-shadow: inset 0 0 0 1px var(--n-200); }
+.settlement-grid { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: flex-end; gap: 14px 28px; }
+.settlement-item { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.settlement-item > span { color: var(--n-500); font-size: var(--text-xs); }
+.settlement-item > strong { font-size: var(--text-lg); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.settlement-discount { color: var(--danger-600); }
+.settlement-net { padding: 8px 14px; border-radius: var(--r-md); background: #fff; box-shadow: var(--shadow-card); }
+.settlement-net > strong { color: var(--brand-800); font-size: var(--text-xl); }
+.settlement-editor { margin-right: auto; }
+.settlement-editor .discount-cell { flex-wrap: wrap; }
+.btn-discount-save {
+  min-height: var(--control-h); padding: 0 14px; border: 0; border-radius: var(--r-sm);
+  background: var(--btn-primary-bg); color: #fff; font-size: var(--text-sm); font-weight: 500; white-space: nowrap;
+  box-shadow: var(--glow), inset 0 1px 0 rgba(255, 255, 255, .22);
+}
+.btn-discount-save:hover:not(:disabled) { filter: brightness(1.08); }
+.btn-discount-save:disabled { opacity: .6; cursor: not-allowed; }
+.discount-message { margin-top: 10px; font-size: var(--text-sm); }
+.discount-error { color: var(--danger-600); }
+.discount-success { color: var(--success-600); }
+
+/* ---- Mobile rate cards ---- */
+.mobile-rate-list { display: none; padding: 14px; background: var(--n-50); }
+.mobile-rate-card { margin-bottom: 12px; padding: 14px; border-radius: var(--r-lg); background: #fff; box-shadow: var(--shadow-card); }
+.mobile-rate-card:last-child { margin-bottom: 0; }
+.mobile-rate-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.mobile-item-number { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
+.mobile-item-number strong { display: block; overflow-wrap: anywhere; }
+.mobile-item-number span:not(.serial-badge) { display: block; color: var(--n-500); font-size: var(--text-xs); }
+.mobile-section { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--n-100); }
+.mobile-section-title { margin-bottom: 8px; color: var(--n-500); font-size: var(--text-xs); font-weight: 500; }
+.mobile-value-grid, .mobile-result-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.mobile-value.full, .mobile-result.full { grid-column: 1 / -1; }
+.mobile-value span, .mobile-result span { display: block; color: var(--n-500); font-size: var(--text-xs); }
+.mobile-value strong, .mobile-result strong { font-size: var(--text-base); }
+.mobile-field { margin-bottom: 12px; }
+.mobile-field > label { margin-bottom: 6px; }
+.mobile-field .discount-cell { display: flex; width: 100%; }
+.mobile-field .discount-input { flex: 1 1 auto; width: auto; }
+.mobile-field .discount-hint { text-align: left; }
+.mobile-rate-input { position: relative; }
+.mobile-rate-input > span { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--n-500); pointer-events: none; }
+.mobile-rate-input .form-control { padding-left: 28px; }
+.readonly-mobile-value { display: flex; justify-content: space-between; gap: 8px; padding: 10px 12px; border-radius: var(--r-sm); background: var(--n-50); }
+.mobile-result { padding: 10px 12px; border-radius: var(--r-sm); background: var(--n-50); }
+.mobile-save-button { width: 100%; margin-top: 12px; }
+
+/* ---- Commercial terms ---- */
+.commercial-terms-supplier { padding: 8px 12px; border-radius: var(--r-md); background: var(--n-50); box-shadow: inset 0 0 0 1px var(--n-200); max-width: 100%; }
+.commercial-terms-supplier span, .commercial-terms-supplier small { display: block; color: var(--n-500); font-size: var(--text-xs); }
+.commercial-terms-supplier strong { display: block; overflow-wrap: anywhere; }
+.commercial-terms-body { padding: 16px 20px 20px; }
+.commercial-terms-card .terms-alert { margin: 12px 20px 0; }
+.commercial-terms-table-wrapper { overflow-x: auto; border-radius: var(--r-md); box-shadow: inset 0 0 0 1px var(--n-200); }
+.commercial-terms-table { width: 100%; min-width: 560px; }
+.commercial-terms-table th { padding: 11px 14px; background: var(--n-25); border-bottom: 1px solid var(--n-200); color: var(--n-600); font-size: var(--text-xs); font-weight: 600; text-align: left; }
+.commercial-terms-table td { padding: 8px 10px; border-bottom: 1px solid var(--n-100); vertical-align: middle; }
+.commercial-terms-table tr:last-child td { border-bottom: 0; }
+.terms-number-column, .terms-number-cell { width: 52px; text-align: center; color: var(--n-500); }
+.terms-name-column { width: 32%; }
+.terms-action-column, .terms-action-cell { width: 110px; text-align: center; }
+.commercial-terms-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px; }
+.commercial-terms-save-area { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-left: auto; }
+.terms-save-note { color: var(--n-500); font-size: var(--text-sm); }
+.remove-term-button { margin: 0 auto; }
+.terms-alert button { margin-left: auto; width: 28px; height: 28px; min-height: 28px; padding: 0; border: 0; background: transparent; }
+
+.empty-state { background: #fff; border-radius: var(--r-lg); box-shadow: var(--shadow-card); }
+.inline-loading { padding: 20px; }
+
+@media (max-width: 767.98px) {
+  .negotiation-card .table-wrapper { display: none; }
+  .mobile-rate-list { display: block; }
+  .page-header .refresh-button { width: 100%; }
+  .commercial-terms-body { padding: 14px 16px 18px; }
+  .commercial-terms-save-area { width: 100%; margin-left: 0; }
+  .commercial-terms-save-area .btn { width: 100%; }
+  .decrypt-card { flex-direction: column; align-items: stretch; text-align: center; }
+  .decrypt-card .btn { width: 100%; }
+  .decrypted-badge { align-self: center; }
+
+  .discount-bar { margin: 0 12px 12px; }
+  .discount-bar-field { flex: 1 1 100%; }
+  .settlement-panel { margin: 12px; padding: 12px; }
+  .settlement-grid { flex-direction: column; align-items: stretch; gap: 10px; }
+  .settlement-item:not(.settlement-editor) { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; }
+  .settlement-item > strong { font-size: var(--text-md); }
+  .settlement-net { padding: 10px 12px; }
+  .settlement-editor { margin-right: 0; }
+  .settlement-editor .discount-cell { display: flex; width: 100%; }
+  .settlement-editor .discount-input { flex: 1 1 auto; width: auto; }
+  .settlement-editor .btn-discount-save { flex: 1 1 100%; min-height: var(--touch); }
+}

@@ -1,0 +1,240 @@
+<app-auth-portal-shell activeTab="register">
+  <header class="auth-login-header">
+    <h1>Vendor Registration</h1>
+    <p>
+      @if (step === 'REGISTER') {
+        Create your vendor account to begin onboarding
+      } @else {
+        Verify your email address with the 6-digit OTP
+      }
+    </p>
+  </header>
+
+    @if (errorMessage) {
+      <div class="auth-login-alert" role="alert">
+        <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
+        <span>{{ errorMessage }}</span>
+      </div>
+    }
+
+    @if (infoMessage) {
+      <div class="auth-info-alert" role="status">
+        <i class="bi bi-envelope-check-fill" aria-hidden="true"></i>
+        <div>
+          <span>{{ infoMessage }}</span>
+          @if (devPreviewOtp) {
+            <div class="mt-1 small fw-semibold">Dev Preview OTP (SMTP unconfigured): {{ devPreviewOtp }}</div>
+          }
+        </div>
+      </div>
+    }
+
+    @if (step === 'REGISTER') {
+      <form class="auth-login-form" (ngSubmit)="onSubmitRegistration()" #regForm="ngForm" novalidate>
+        <div class="auth-login-field">
+          <label for="vendorName">Organization / Firm Name *</label>
+          <div class="auth-login-input">
+            <i class="bi bi-building" aria-hidden="true"></i>
+            <input
+              id="vendorName"
+              name="vendorName"
+              type="text"
+              [(ngModel)]="form.vendorName"
+              placeholder="Enter registered firm name"
+              [disabled]="loading"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="row g-2">
+          <div class="col-sm-6 auth-login-field">
+            <label for="contactFirstName">First Name *</label>
+            <div class="auth-login-input">
+              <i class="bi bi-person" aria-hidden="true"></i>
+              <input
+                id="contactFirstName"
+                name="contactFirstName"
+                type="text"
+                [(ngModel)]="form.contactFirstName"
+                placeholder="First name"
+                [disabled]="loading"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="col-sm-6 auth-login-field">
+            <label for="contactLastName">Last Name</label>
+            <div class="auth-login-input">
+              <i class="bi bi-person" aria-hidden="true"></i>
+              <input
+                id="contactLastName"
+                name="contactLastName"
+                type="text"
+                [(ngModel)]="form.contactLastName"
+                placeholder="Last name"
+                [disabled]="loading"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div class="auth-login-field">
+          <label for="mobile">Mobile Number *</label>
+          <div class="auth-login-input">
+            <i class="bi bi-phone" aria-hidden="true"></i>
+            <input
+              id="mobile"
+              name="mobile"
+              type="tel"
+              [(ngModel)]="form.mobile"
+              placeholder="10-digit mobile number"
+              [disabled]="loading"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="auth-login-field">
+          <label for="email">Email Address *</label>
+          <div class="auth-login-input">
+            <i class="bi bi-envelope" aria-hidden="true"></i>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              [(ngModel)]="form.email"
+              placeholder="vendor@company.com"
+              autocomplete="email"
+              autocapitalize="none"
+              [disabled]="loading"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="auth-login-field">
+          <label for="password">Password *</label>
+          <div class="auth-login-input">
+            <i class="bi bi-key" aria-hidden="true"></i>
+            <input
+              id="password"
+              name="password"
+              [type]="showPassword ? 'text' : 'password'"
+              [(ngModel)]="form.password"
+              placeholder="Min 8 chars (letter + number)"
+              autocomplete="new-password"
+              [disabled]="loading"
+              required
+            />
+            <button
+              type="button"
+              class="auth-login-eye"
+              (click)="showPassword = !showPassword"
+              [disabled]="loading"
+              [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
+            >
+              <i [class]="showPassword ? 'bi bi-eye-slash' : 'bi bi-eye'" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="auth-login-field">
+          <label for="confirmPassword">Confirm Password *</label>
+          <div class="auth-login-input">
+            <i class="bi bi-shield-check" aria-hidden="true"></i>
+            <input
+              id="confirmPassword"
+              name="confirmPassword"
+              [type]="showConfirmPassword ? 'text' : 'password'"
+              [(ngModel)]="form.confirmPassword"
+              placeholder="Re-enter password"
+              autocomplete="new-password"
+              [disabled]="loading"
+              required
+            />
+            <button
+              type="button"
+              class="auth-login-eye"
+              (click)="showConfirmPassword = !showConfirmPassword"
+              [disabled]="loading"
+              [attr.aria-label]="showConfirmPassword ? 'Hide password' : 'Show password'"
+            >
+              <i [class]="showConfirmPassword ? 'bi bi-eye-slash' : 'bi bi-eye'" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="auth-login-submit" [disabled]="loading || regForm.invalid">
+          @if (loading) {
+            <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+            <span>Sending Verification OTP...</span>
+          } @else {
+            <span>Continue &amp; Verify Email</span>
+            <i class="bi bi-arrow-right" aria-hidden="true"></i>
+          }
+        </button>
+      </form>
+    } @else {
+      <form class="auth-login-form" (ngSubmit)="onVerifyOtp()" #otpForm="ngForm" novalidate>
+        <div class="auth-login-field">
+          <label for="otp">Email Verification OTP *</label>
+          <div class="auth-login-input">
+            <i class="bi bi-shield-lock" aria-hidden="true"></i>
+            <input
+              id="otp"
+              name="otp"
+              type="text"
+              inputmode="numeric"
+              maxlength="6"
+              [(ngModel)]="otp"
+              placeholder="Enter 6-digit OTP"
+              [disabled]="loading"
+              required
+            />
+          </div>
+        </div>
+
+        <button type="submit" class="auth-login-submit" [disabled]="loading || otpForm.invalid">
+          @if (loading) {
+            <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+            <span>Verifying...</span>
+          } @else {
+            <span>Verify &amp; Start Onboarding</span>
+            <i class="bi bi-check2-circle" aria-hidden="true"></i>
+          }
+        </button>
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-1">
+          <button
+            type="button"
+            class="btn btn-link btn-sm p-0 text-decoration-none"
+            (click)="backToStepOne()"
+            [disabled]="loading"
+          >
+            Edit details
+          </button>
+          <button
+            type="button"
+            class="btn btn-link btn-sm p-0 text-decoration-none"
+            (click)="onResendOtp()"
+            [disabled]="resending || resendCooldown > 0"
+          >
+            @if (resendCooldown > 0) {
+              Resend OTP in {{ resendCooldown }}s
+            } @else {
+              Resend OTP
+            }
+          </button>
+        </div>
+      </form>
+    }
+
+  <footer class="auth-login-footer">
+    <p class="auth-login-note">
+      Already registered?
+      <a routerLink="/login" class="auth-aux-link">Sign in</a>
+    </p>
+  </footer>
+</app-auth-portal-shell>

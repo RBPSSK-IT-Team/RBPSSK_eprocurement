@@ -1,0 +1,10 @@
+/* Chairman: enquiry details. Shared design system handles cards, tables, badges and states. */
+:host { display: block; }
+.item-name { color: var(--n-900); font-weight: 500; }
+.quantity { font-weight: 600; }
+.supplier-section .supplier-info { gap: 12px; }
+.view-btn { --bs-btn-color: var(--brand-700); --bs-btn-border-color: var(--brand-200); --bs-btn-hover-bg: var(--brand-50); --bs-btn-hover-border-color: var(--brand-300); --bs-btn-hover-color: var(--brand-800); }
+.error-card { margin-bottom: 16px; }
+.supplier-error { margin: 12px 20px; }
+.supplier-error button { margin-left: auto; }
+.status-badge .status-dot { display: inline-block; }

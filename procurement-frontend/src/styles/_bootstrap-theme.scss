@@ -1,0 +1,268 @@
+/* ==========================================================================
+   BOOTSTRAP THEME
+   Bootstrap is kept for its grid/utilities. Its visual layer is re-skinned here
+   by setting its own CSS variables rather than fighting it with !important.
+   ========================================================================== */
+
+:root { --bs-secondary-rgb: 101, 112, 107; }
+
+/* -------------------------------------------------------------------------
+   Buttons
+   One base, three roles: primary, secondary (default), icon.
+   Page-specific class names (legacy) are mapped to these roles below so every
+   screen shares identical button behaviour.
+   ------------------------------------------------------------------------- */
+.btn, .btn-sm, .btn-lg {
+  --bs-btn-padding-x: 12px;
+  --bs-btn-padding-y: 6px;
+  --bs-btn-font-size: var(--text-base);
+  --bs-btn-font-weight: 500;
+  --bs-btn-line-height: 1.25;
+  --bs-btn-border-radius: var(--r-sm);
+  --bs-btn-border-width: 1px;
+  --bs-btn-focus-box-shadow: var(--focus-ring);
+  --bs-btn-disabled-opacity: .55;
+
+  /* secondary (default) */
+  --bs-btn-color: var(--n-800);
+  --bs-btn-bg: #fff;
+  --bs-btn-border-color: var(--n-300);
+  --bs-btn-hover-color: var(--n-900);
+  --bs-btn-hover-bg: var(--n-50);
+  --bs-btn-hover-border-color: var(--n-400);
+  --bs-btn-active-color: var(--n-900);
+  --bs-btn-active-bg: var(--n-100);
+  --bs-btn-active-border-color: var(--n-400);
+  --bs-btn-disabled-color: var(--n-500);
+  --bs-btn-disabled-bg: var(--n-50);
+  --bs-btn-disabled-border-color: var(--n-200);
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--control-h);
+  white-space: nowrap;
+  text-decoration: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease),
+              color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+}
+.btn:active:not(:disabled) { transform: translateY(1px); }
+.btn i.bi { font-size: 1.05em; line-height: 1; }
+.btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Primary */
+.btn-primary,
+.primary-button, .create-btn, .save-meeting-btn, .premium-save-button, .upload-button,
+.compare-btn, .export-button, .confirm-button, .submit-button, .save-terms-button,
+.save-button, .mobile-save-button, .decrypt-button, .empty-create-btn, .empty-button,
+.assign-button.primary {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: var(--brand-700);
+  --bs-btn-border-color: var(--brand-700);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--brand-800);
+  --bs-btn-hover-border-color: var(--brand-800);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: var(--brand-900);
+  --bs-btn-active-border-color: var(--brand-900);
+  --bs-btn-disabled-color: #fff;
+  --bs-btn-disabled-bg: var(--brand-700);
+  --bs-btn-disabled-border-color: var(--brand-700);
+  background-image: var(--btn-primary-bg);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .16) inset, 0 1px 2px rgba(23, 21, 18, .25);
+}
+.btn-primary:hover, .primary-button:hover, .create-btn:hover, .save-meeting-btn:hover, .premium-save-button:hover, .upload-button:hover,
+.compare-btn:hover, .export-button:hover, .confirm-button:hover, .submit-button:hover, .save-terms-button:hover,
+.save-button:hover, .mobile-save-button:hover, .decrypt-button:hover, .empty-create-btn:hover, .empty-button:hover,
+.assign-button.primary:hover { background-image: none; }
+
+/* Secondary (explicit names) – identical to the default; listed so intent is clear. */
+.refresh-btn, .refresh-button, .secondary-button, .secondary-btn, .cancel-btn, .cancel-button,
+.premium-cancel-button, .back-btn, .back-button, .tool-button, .view-btn, .view-button, .open-btn,
+.agenda-pdf-btn, .retry-btn, .retry-button, .draft-button, .empty-refresh, .add-term-button,
+.supplier-text-button, .select-all-btn, .clear-selection-btn, .mobile-view-btn, .mobile-view-button,
+.btn-outline-secondary, .btn-light { /* uses .btn defaults */ }
+
+/* Icon-only */
+.icon-button, .modal-close, .close-button, .premium-close, .alert-close, .clear-btn, .clear-search,
+.clear-search-button, .supplier-search-clear, .remove-file, .remove-term-button, .back-control,
+.expand-control {
+  --bs-btn-padding-x: 0;
+  --bs-btn-padding-y: 0;
+  --bs-btn-color: var(--n-600);
+  --bs-btn-bg: transparent;
+  --bs-btn-border-color: transparent;
+  --bs-btn-hover-color: var(--n-900);
+  --bs-btn-hover-bg: var(--n-100);
+  --bs-btn-hover-border-color: transparent;
+  --bs-btn-active-bg: var(--n-200);
+  --bs-btn-active-border-color: transparent;
+  --bs-btn-disabled-bg: transparent;
+  --bs-btn-disabled-border-color: transparent;
+  width: 36px; min-height: 36px; height: 36px;
+  border-radius: var(--r-sm);
+  font-size: 16px;
+}
+.back-btn, .back-button, .back-control {
+  --bs-btn-bg: #fff; --bs-btn-border-color: var(--n-300);
+  --bs-btn-hover-bg: var(--n-50);
+}
+.back-btn, .back-control { width: var(--control-h); height: var(--control-h); padding: 0; flex: 0 0 auto; }
+
+.btn:focus-visible { outline: none; }
+
+@media (pointer: coarse) {
+  .btn, .btn-sm { min-height: var(--touch); }
+  .icon-button, .modal-close, .close-button, .premium-close, .alert-close, .clear-btn, .clear-search,
+  .clear-search-button, .supplier-search-clear, .remove-file, .remove-term-button, .expand-control {
+    width: 40px; height: 40px; min-height: 40px;
+  }
+}
+
+/* Spinners inside buttons */
+.button-spinner, .button-loader, .small-spinner, .small-loader, .loader, .loading-spinner {
+  display: inline-block;
+  width: 16px; height: 16px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin .7s linear infinite;
+  flex: 0 0 auto;
+}
+.loader, .loading-spinner { width: 28px; height: 28px; border-width: 3px; color: var(--brand-600); }
+.small-loader, .small-spinner { color: var(--brand-600); }
+
+/* -------------------------------------------------------------------------
+   Forms
+   ------------------------------------------------------------------------- */
+.form-control, .form-select, textarea.form-control {
+  min-height: var(--control-h);
+  padding: 8px 12px;
+  border: 1px solid var(--n-300);
+  border-radius: var(--r-sm);
+  background-color: #fff;
+  color: var(--color-text);
+  font-size: var(--text-base);
+  line-height: 1.4;
+  box-shadow: none;
+  transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
+}
+textarea.form-control { min-height: 88px; resize: vertical; }
+.form-select { padding-right: 36px; }
+.form-control::placeholder { color: #7b8782; opacity: 1; }
+.form-control:hover:not(:disabled):not([readonly]), .form-select:hover:not(:disabled) { border-color: var(--n-400); }
+.form-control:focus, .form-select:focus {
+  border-color: var(--brand-600);
+  box-shadow: var(--focus-ring);
+  background-color: #fff;
+  color: var(--color-text);
+}
+.form-control:disabled, .form-select:disabled, .form-control[readonly] {
+  background-color: var(--n-50);
+  color: var(--n-600);
+  border-color: var(--n-200);
+}
+/* Angular validation feedback without template changes */
+.form-control.ng-invalid.ng-touched, .form-select.ng-invalid.ng-touched, .form-control.is-invalid {
+  border-color: var(--danger-600);
+}
+.form-control.ng-invalid.ng-touched:focus, .form-control.is-invalid:focus { box-shadow: 0 0 0 3px rgba(180, 35, 24, .2); }
+
+input[type="checkbox"], input[type="radio"] { accent-color: var(--brand-700); }
+input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+input[type="number"]::-webkit-outer-spin-button, input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+.form-label, .premium-field > label, .form-group > label, .mobile-field > label, .filter-label {
+  display: block;
+  margin: 0 0 6px;
+  color: var(--n-700);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+.premium-field > label span { color: var(--danger-600); }
+
+@media (max-width: 767.98px) {
+  .form-control, .form-select, textarea.form-control { font-size: 16px; }   /* stops iOS focus-zoom */
+}
+
+/* -------------------------------------------------------------------------
+   Cards
+   `card border-0 shadow-sm rounded-3` is the pattern used in templates; the
+   Bootstrap shadow token is redefined as a 1px ring so the border survives
+   `.border-0`.
+   ------------------------------------------------------------------------- */
+.card {
+  --bs-card-bg: #fff;
+  --bs-card-border-width: 0px;
+  --bs-card-border-radius: var(--r-lg);
+  --bs-card-inner-border-radius: var(--r-lg);
+  --bs-card-cap-bg: transparent;
+  --bs-card-cap-padding-x: 16px;
+  --bs-card-cap-padding-y: 12px;
+  --bs-card-border-color: var(--n-100);
+  --bs-card-spacer-x: 16px;
+  --bs-card-spacer-y: 16px;
+  min-width: 0;
+  background: #fff;
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-card);
+}
+.card-header { background: transparent; border-bottom: 1px solid var(--n-100); color: var(--color-text); }
+.card-footer { background: transparent; border-top: 1px solid var(--n-100); }
+
+/* -------------------------------------------------------------------------
+   Tables
+   ------------------------------------------------------------------------- */
+.table {
+  --bs-table-bg: transparent;
+  --bs-table-color: var(--color-text);
+  --bs-table-border-color: var(--n-100);
+  --bs-table-hover-bg: transparent;
+  width: 100%;
+  margin: 0;
+  font-size: var(--text-base);
+  border-color: var(--n-100);
+}
+.table > :not(caption) > * > * {
+  padding: 10px 14px;
+  background-color: transparent;
+  border-bottom-width: 1px;
+  border-bottom-color: var(--n-100);
+  box-shadow: none;
+  color: var(--n-800);
+}
+.table > thead > tr > th {
+  padding: 8px 14px;
+  background-color: var(--n-25);
+  border-bottom: 1px solid var(--n-200);
+  color: var(--n-600);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: .01em;
+  text-align: left;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.table > tbody > tr:last-child > * { border-bottom-color: transparent; }
+.table td strong, .table td .strong { color: var(--n-900); }
+@media (hover: hover) {
+  .table > tbody > tr:hover > * { background-color: var(--n-25); }
+}
+.table-responsive, .table-wrapper { overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; max-width: 100%; }
+
+/* -------------------------------------------------------------------------
+   Skeleton placeholders (dashboard loading)
+   ------------------------------------------------------------------------- */
+.placeholder { background-color: var(--n-200); opacity: 1; border-radius: 6px; min-height: 1em; display: inline-block; vertical-align: middle; }
+.placeholder-glow .placeholder { animation: placeholder-glow 1.6s ease-in-out infinite; }
+@keyframes placeholder-glow { 50% { opacity: .45; } }
+
+.spinner-border { color: currentColor; }
+
+/* Utility overrides that would otherwise bring back Bootstrap greys */
+.text-secondary { color: var(--color-text-2) !important; }
+.border-bottom { border-bottom: 1px solid var(--n-100) !important; }
+.border { border: 1px solid var(--color-border) !important; }

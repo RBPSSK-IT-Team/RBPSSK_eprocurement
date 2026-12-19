@@ -1,0 +1,157 @@
+<div class="org-home">
+  <!-- Top Header -->
+  <header class="org-topbar">
+    <div class="org-topbar-inner">
+      <a routerLink="/" class="org-brand">
+        <img [src]="org.logoSrc" [alt]="org.shortTitle + ' Logo'" class="org-top-logo" />
+        <div>
+          <div class="org-name">{{ org.organizationName }}</div>
+          <div class="org-sub">{{ org.location }}</div>
+        </div>
+      </a>
+
+      <nav class="org-top-actions" aria-label="Portal navigation">
+        <button type="button" class="org-nav-link" (click)="scrollToSection('vendor-support')">
+          Vendor Support
+        </button>
+        <a routerLink="/login" class="org-btn-outline">
+          <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>
+          <span>Sign In</span>
+        </a>
+        <a routerLink="/register" class="org-btn-primary">
+          <i class="bi bi-person-plus" aria-hidden="true"></i>
+          <span>Vendor Registration</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="org-container">
+    <!-- Hero Banner -->
+    <section class="org-hero-card">
+      <div class="org-hero-logo-wrap">
+        <img [src]="org.logoSrc" [alt]="org.organizationName" class="org-hero-logo" />
+      </div>
+
+      <div class="org-hero-body">
+        <span class="org-pill">
+          <i class="bi bi-patch-check-fill" aria-hidden="true"></i>
+          {{ org.portalTitle }}
+        </span>
+        <h1>{{ org.organizationName }}</h1>
+        <p class="org-tagline">{{ org.tagline }}</p>
+      </div>
+    </section>
+
+    <!-- Concise Organization Overview -->
+    <section class="org-info-section">
+      <div class="org-about-strip">
+        <h2>{{ org.aboutHeading }}</h2>
+        <p>{{ org.aboutText }}</p>
+      </div>
+
+      <div class="org-info-grid">
+        @for (card of org.infoCards; track card.title) {
+          <article class="org-info-card">
+            <div class="org-info-icon">
+              <i class="bi" [class]="card.icon" aria-hidden="true"></i>
+            </div>
+            <div>
+              <h3>{{ card.title }}</h3>
+              <p>{{ card.description }}</p>
+            </div>
+          </article>
+        }
+      </div>
+    </section>
+
+    <!-- Optional Organization Photos (populated via organization-portal.config.ts) -->
+    @if (org.photos.length > 0) {
+      <section class="org-photo-grid" aria-label="Organization gallery">
+        @for (photo of org.photos; track photo.src) {
+          <figure class="org-photo-card">
+            <img [src]="photo.src" [alt]="photo.alt" />
+            @if (photo.caption) {
+              <figcaption>{{ photo.caption }}</figcaption>
+            }
+          </figure>
+        }
+      </section>
+    }
+
+    <!-- Clean Vendor Support Strip -->
+    <section id="vendor-support" class="org-support-banner" aria-label="Vendor support">
+      <div class="org-support-top">
+        <div>
+          <h2>
+            <i class="bi bi-headset me-2" aria-hidden="true"></i>
+            {{ org.support.heading }}
+          </h2>
+          <p>{{ org.support.subheading }}</p>
+        </div>
+
+        <a routerLink="/forgot-password" class="org-btn-outline">
+          <i class="bi bi-key" aria-hidden="true"></i>
+          <span>Reset Password</span>
+        </a>
+      </div>
+
+      <div class="org-support-channels">
+        @for (channel of org.support.channels; track channel.label) {
+          <div class="org-support-item">
+            <div class="org-support-icon">
+              <i class="bi" [class]="channel.icon" aria-hidden="true"></i>
+            </div>
+            <div>
+              <span class="org-support-label">{{ channel.label }}</span>
+              <strong class="org-support-value">{{ channel.value }}</strong>
+            </div>
+          </div>
+        }
+      </div>
+    </section>
+  </main>
+
+  <!-- Professional Footer -->
+  <footer class="org-footer">
+    <div class="org-footer-inner">
+      <div class="org-footer-grid">
+        <div>
+          <div class="org-footer-brand">
+            <img [src]="org.logoSrc" [alt]="org.shortTitle" class="org-footer-logo" />
+            <div>
+              <div class="org-footer-title">{{ org.organizationName }}</div>
+              <div class="org-footer-sub">{{ org.portalTitle }}</div>
+            </div>
+          </div>
+          <p class="org-footer-address">{{ org.fullAddress }}</p>
+        </div>
+
+        <div class="org-footer-col">
+          <h4>Portal</h4>
+          <ul>
+            <li><a routerLink="/portal">Home</a></li>
+            <li><a routerLink="/login">Sign In</a></li>
+            <li><a routerLink="/register">Vendor Registration</a></li>
+            <li><a routerLink="/forgot-password">Forgot Password</a></li>
+          </ul>
+        </div>
+
+        <div class="org-footer-col">
+          <h4>Vendor Support</h4>
+          <ul>
+            <li><i class="bi bi-telephone" aria-hidden="true"></i> {{ org.support.phone }}</li>
+            <li><i class="bi bi-envelope" aria-hidden="true"></i> {{ org.support.email }}</li>
+            <li><i class="bi bi-clock" aria-hidden="true"></i> {{ org.support.hours }}</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="org-footer-bottom">
+        <span>&copy; {{ currentYear }} {{ org.organizationName }}</span>
+        <span>Purchase &amp; Vendor Management Portal</span>
+      </div>
+    </div>
+  </footer>
+</div>

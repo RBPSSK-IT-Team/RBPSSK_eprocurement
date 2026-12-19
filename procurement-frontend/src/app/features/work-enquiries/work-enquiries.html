@@ -1,0 +1,2142 @@
+<div class="work-enquiries-page">
+
+  <!-- =====================================================
+       PAGE HEADER
+  ====================================================== -->
+
+  <section class="page-header d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+
+    <div class="page-heading">
+
+      <div class="breadcrumb">
+        <span>Home</span>
+        <span>/</span>
+        <strong>Work Enquiries</strong>
+      </div>
+
+      <h1>
+        Work Enquiries
+      </h1>
+
+      <p>
+        Manage work enquiries and supplier quotation requests
+      </p>
+
+    </div>
+
+
+    <button
+      type="button"
+      class="primary-button btn btn-sm"
+      (click)="openUploadModal()"
+    >
+
+      <svg viewBox="0 0 24 24">
+        <path d="M12 16V4"></path>
+        <path d="m7 9 5-5 5 5"></path>
+        <path d="M5 14v5h14v-5"></path>
+      </svg>
+
+      <span>
+        Upload Enquiry PDF
+      </span>
+
+    </button>
+
+  </section>
+
+
+  <!-- =====================================================
+       FILTER BAR
+  ====================================================== -->
+
+
+  <!-- =====================================================
+       ERROR
+  ====================================================== -->
+
+  @if (errorMessage) {
+
+    <section class="error-card alert border-0 shadow-sm rounded-3">
+
+      <div class="error-icon"><i class="bi bi-exclamation-lg" aria-hidden="true"></i></div>
+
+      <div class="error-content">
+
+        <strong>
+          Unable to load work enquiries
+        </strong>
+
+        <span>
+          {{ errorMessage }}
+        </span>
+
+      </div>
+
+      <button
+        type="button"
+        class="retry-button btn btn-sm"
+        (click)="loadEnquiries()"
+      >
+        Retry
+      </button>
+
+    </section>
+
+  }
+
+
+  <!-- =====================================================
+       LOADING
+  ====================================================== -->
+
+  @if (loading && !errorMessage) {
+
+    <section class="loading-card card border-0 shadow-sm rounded-3">
+
+      <span class="loading-spinner"></span>
+
+      <div>
+
+        <strong>
+          Loading work enquiries...
+        </strong>
+
+        <span>
+          Please wait while we fetch the latest data.
+        </span>
+
+      </div>
+
+    </section>
+
+  }
+
+
+  <!-- =====================================================
+       TABLE
+  ====================================================== -->
+
+  @if (!loading && !errorMessage) {
+
+    <section class="table-card card border-0 shadow-sm rounded-3 overflow-hidden">
+
+      <div class="table-header">
+
+        <div>
+
+          <span class="section-label">
+            Purchase Management
+          </span>
+
+          <h2>
+            All Work Enquiries
+          </h2>
+
+          <p>
+            {{ filteredEnquiries.length }}
+            enquiry{{ filteredEnquiries.length === 1 ? '' : 'ies' }}
+            found
+          </p>
+
+        </div>
+
+      </div>
+
+
+      @if (filteredEnquiries.length > 0) {
+
+        <div class="table-wrapper table-responsive">
+
+          <table class="table-stack table align-middle">
+
+            <thead>
+
+              <tr>
+
+                <th>
+                  Enquiry
+                </th>
+
+                <th>
+                  Division
+                </th>
+
+                <th>
+                  Enquiry Date
+                </th>
+
+                <th>
+                  Valid Up To
+                </th>
+
+                <th>
+                  Status
+                </th>
+
+                <th>
+                  Action
+                </th>
+
+              </tr>
+
+            </thead>
+
+
+            <tbody>
+
+              @for (
+                enquiry of filteredEnquiries;
+                track enquiry.work_enquiry_id
+              ) {
+
+                <tr>
+
+                  <!-- ENQUIRY -->
+
+                  <td data-label="Enquiry" data-stack="title">
+
+                    <div class="enquiry-cell">
+
+                      <div class="document-icon">
+
+                        <svg viewBox="0 0 24 24">
+
+                          <path
+                            d="M6 3h9l4 4v14H6z"
+                          ></path>
+
+                          <path
+                            d="M14 3v5h5"
+                          ></path>
+
+                        </svg>
+
+                      </div>
+
+
+                      <div>
+
+                        <strong>
+                          {{ enquiry.enquiry_number }}
+                        </strong>
+
+                        <span>
+                          Work Enquiry
+                        </span>
+
+                      </div>
+
+                    </div>
+
+                  </td>
+
+
+                  <!-- DIVISION -->
+
+                  <td data-label="Division">
+
+                    <span class="division">
+                      {{ enquiry.division }}
+                    </span>
+
+                  </td>
+
+
+                  <!-- ENQUIRY DATE -->
+
+                  <td data-label="Enquiry Date">
+
+                    {{
+                      enquiry.enquiry_date
+                        | date:'dd MMM yyyy'
+                    }}
+
+                  </td>
+
+
+                  <!-- VALID UP TO -->
+
+                  <td data-label="Valid Up To">
+
+                    {{
+                      enquiry.valid_up_to
+                        | date:'dd MMM yyyy'
+                    }}
+
+                  </td>
+
+
+                  <!-- STATUS -->
+
+                  <td data-label="Status">
+
+                    <span
+                      class="status"
+                      [class]="getStatusClass(enquiry.status)"
+                    >
+
+                      <span class="status-dot"></span>
+
+                      {{
+                        formatStatus(enquiry.status)
+                      }}
+
+                    </span>
+
+                  </td>
+
+
+                  <!-- ACTION -->
+
+                  <td data-label="Action" data-stack="actions">
+
+                    <div class="action-buttons">
+
+                      <button
+                        type="button"
+                        class="view-button btn btn-sm"
+                        (click)="openViewEnquiry(enquiry)"
+                      >
+
+                        <svg viewBox="0 0 24 24">
+
+                          <path
+                            d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"
+                          ></path>
+
+                          <circle
+                            cx="12"
+                            cy="12"
+                            r="2.5"
+                          ></circle>
+
+                        </svg>
+
+                        <span>
+                          View
+                        </span>
+
+                      </button>
+
+                    </div>
+
+                  </td>
+
+                </tr>
+
+              }
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+      }
+
+
+      @if (filteredEnquiries.length === 0) {
+
+        <div class="empty-state">
+
+          <div class="empty-icon">
+
+            <svg viewBox="0 0 24 24">
+
+              <path
+                d="M6 3h9l4 4v14H6z"
+              ></path>
+
+              <path
+                d="M14 3v5h5"
+              ></path>
+
+              <path
+                d="M9 13h6"
+              ></path>
+
+              <path
+                d="M9 17h4"
+              ></path>
+
+            </svg>
+
+          </div>
+
+
+          <h3>
+            No work enquiries found
+          </h3>
+
+          <p>
+            No enquiries match your current search or status filter.
+          </p>
+
+
+          <button
+            type="button"
+            class="empty-button btn btn-sm"
+            (click)="openUploadModal()"
+          >
+            Upload Enquiry PDF
+          </button>
+
+        </div>
+
+      }
+
+    </section>
+
+  }
+
+
+  <!-- =====================================================
+       UPLOAD PDF MODAL
+  ====================================================== -->
+
+  @if (showUploadModal) {
+
+    <div
+      class="modal-backdrop"
+      (click)="closeUploadModal()"
+    >
+
+      <div
+        class="upload-modal"
+        (click)="$event.stopPropagation()"
+      >
+
+        <!-- HEADER -->
+
+        <div class="modal-header">
+
+          <div>
+
+            <span class="section-label">
+              Step 1 of 3
+            </span>
+
+            <h2>
+              Upload Work Enquiry
+            </h2>
+
+            <p>
+              Upload the enquiry PDF to automatically extract
+              work enquiry details.
+            </p>
+
+          </div>
+
+
+          <button
+            type="button"
+            class="close-button btn btn-sm"
+            [disabled]="uploading"
+            (click)="closeUploadModal()"
+            aria-label="Close"
+          ><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+
+        </div>
+
+
+        <!-- STEP INDICATOR -->
+
+        <div class="flow-steps">
+
+          <div class="flow-step active">
+
+            <span class="flow-step-number">
+              1
+            </span>
+
+            <span>
+              Upload PDF
+            </span>
+
+          </div>
+
+
+          <div class="flow-step-line"></div>
+
+
+          <div class="flow-step upcoming">
+
+            <span class="flow-step-number">
+              2
+            </span>
+
+            <span>
+              Review
+            </span>
+
+          </div>
+
+
+          <div class="flow-step-line"></div>
+
+
+          <div class="flow-step upcoming">
+
+            <span class="flow-step-number">
+              3
+            </span>
+
+            <span>
+              Select Suppliers
+            </span>
+
+          </div>
+
+        </div>
+
+
+        <!-- DROP ZONE -->
+
+        <div
+          class="drop-zone"
+          [class.has-file]="selectedFile"
+          (drop)="onDrop($event)"
+          (dragover)="onDragOver($event)"
+        >
+
+          @if (!selectedFile) {
+
+            <div class="upload-icon">
+
+              <svg viewBox="0 0 24 24">
+
+                <path d="M12 16V4"></path>
+
+                <path d="m7 9 5-5 5 5"></path>
+
+                <path d="M5 14v5h14v-5"></path>
+
+              </svg>
+
+            </div>
+
+
+            <h3>
+              Drag & Drop your PDF here
+            </h3>
+
+            <p>
+              or choose a PDF file from your computer
+            </p>
+
+
+            <label class="browse-button">
+
+              Browse PDF
+
+              <input
+                type="file"
+                accept=".pdf,application/pdf"
+                hidden
+                (change)="onFileSelected($event)"
+              />
+
+            </label>
+
+
+            <span class="file-hint">
+              PDF files only • Maximum 50 MB
+            </span>
+
+          }
+
+
+          @if (selectedFile) {
+
+            <div class="selected-file">
+
+              <div class="selected-file-icon">
+
+                <svg viewBox="0 0 24 24">
+
+                  <path
+                    d="M6 3h9l4 4v14H6z"
+                  ></path>
+
+                  <path
+                    d="M14 3v5h5"
+                  ></path>
+
+                </svg>
+
+              </div>
+
+
+              <div class="selected-file-info">
+
+                <strong>
+                  {{ selectedFile.name }}
+                </strong>
+
+                <span>
+                  {{ formatFileSize(selectedFile.size) }}
+                </span>
+
+              </div>
+
+
+              <button
+                type="button"
+                class="remove-file btn btn-sm"
+                [disabled]="uploading"
+                (click)="removeSelectedFile()"
+                aria-label="Remove file"
+              ><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+
+            </div>
+
+          }
+
+        </div>
+
+
+        <!-- MESSAGE -->
+
+        @if (uploadMessage) {
+
+          <div
+            class="upload-message"
+            [class.error]="
+              uploadMessage.toLowerCase().includes('error') ||
+              uploadMessage.toLowerCase().includes('only') ||
+              uploadMessage.toLowerCase().includes('please')
+            "
+          >
+            {{ uploadMessage }}
+          </div>
+
+        }
+
+
+        <!-- FOOTER -->
+
+        <div class="modal-footer">
+
+          <button
+            type="button"
+            class="cancel-button btn btn-sm"
+            [disabled]="uploading"
+            (click)="closeUploadModal()"
+          >
+            Cancel
+          </button>
+
+
+          <button
+            type="button"
+            class="upload-button btn btn-sm"
+            [disabled]="
+              !selectedFile ||
+              uploading
+            "
+            (click)="uploadPdf()"
+          >
+
+            @if (uploading) {
+
+              <span class="button-spinner"></span>
+
+              <span>
+                Processing PDF...
+              </span>
+
+            } @else {
+
+              <svg viewBox="0 0 24 24">
+
+                <path d="M12 16V4"></path>
+
+                <path d="m7 9 5-5 5 5"></path>
+
+                <path d="M5 14v5h14v-5"></path>
+
+              </svg>
+
+              <span>
+                Upload & Extract
+              </span>
+
+            }
+
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  }
+
+
+  <!-- =====================================================
+       REVIEW MODAL
+  ====================================================== -->
+
+  @if (showPreviewModal && previewData) {
+
+    <div
+      class="modal-backdrop"
+      (click)="closePreview()"
+    >
+
+      <div
+        class="preview-modal"
+        (click)="$event.stopPropagation()"
+      >
+
+        <!-- HEADER -->
+
+        <div class="modal-header">
+
+          <div>
+
+            <span class="section-label">
+              Step 2 of 3
+            </span>
+
+            <h2>
+              Review Work Enquiry
+            </h2>
+
+            <p>
+              Verify the information extracted from the uploaded PDF.
+            </p>
+
+          </div>
+
+
+          <button
+            type="button"
+            class="close-button btn btn-sm"
+            [disabled]="confirming"
+            (click)="closePreview()"
+            aria-label="Close"
+          ><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+
+        </div>
+
+
+        <!-- STEP INDICATOR -->
+
+        <div class="flow-steps">
+
+          <div class="flow-step completed">
+
+            <span class="flow-step-number">
+              <i class="bi bi-check-lg" aria-hidden="true"></i>
+            </span>
+
+            <span>
+              Upload PDF
+            </span>
+
+          </div>
+
+
+          <div class="flow-step-line completed"></div>
+
+
+          <div class="flow-step active">
+
+            <span class="flow-step-number">
+              2
+            </span>
+
+            <span>
+              Review
+            </span>
+
+          </div>
+
+
+          <div class="flow-step-line"></div>
+
+
+          <div class="flow-step upcoming">
+
+            <span class="flow-step-number">
+              3
+            </span>
+
+            <span>
+              Select Suppliers
+            </span>
+
+          </div>
+
+        </div>
+
+
+        <!-- SUMMARY -->
+
+        <div class="preview-summary">
+
+          <div class="preview-field">
+
+            <span>
+              Enquiry Number
+            </span>
+
+            <strong>
+              {{ previewData.enquiryNumber }}
+            </strong>
+
+          </div>
+
+
+          <div class="preview-field">
+
+            <span>
+              Division
+            </span>
+
+            <strong>
+              {{ previewData.division }}
+            </strong>
+
+          </div>
+
+
+          <div class="preview-field">
+
+            <span>
+              Enquiry Date
+            </span>
+
+            <strong>
+              {{ previewData.enquiryDate }}
+            </strong>
+
+          </div>
+
+
+          <div class="preview-field">
+
+            <span>
+              Valid Up To
+            </span>
+
+            <strong>
+              {{ previewData.validUpTo }}
+            </strong>
+
+          </div>
+
+
+          <div class="preview-field">
+
+            <span>
+              PDF File
+            </span>
+
+            <strong>
+              {{ previewData.originalFileName }}
+            </strong>
+
+          </div>
+
+
+          <div class="preview-field">
+
+            <span>
+              Works Extracted
+            </span>
+
+            <strong>
+              {{ previewData.items.length }}
+            </strong>
+
+          </div>
+
+        </div>
+
+
+        <!-- ITEMS -->
+
+        <div class="preview-section">
+
+          <div class="preview-section-header">
+
+            <h3>
+              Extracted Works
+            </h3>
+
+          </div>
+
+
+          <div class="preview-table-wrapper table-responsive">
+
+            <table class="preview-table table align-middle">
+
+              <thead>
+
+                <tr>
+
+                  <th>
+                    S/N
+                  </th>
+
+                  <th>Work Description</th>
+
+                  <th>
+                    Unit
+                  </th>
+
+                  <th>
+                    Enquiry Qty
+                  </th>
+
+                </tr>
+
+              </thead>
+
+
+              <tbody>
+
+                @for (
+                  item of previewData.items;
+                  track item.serialNumber
+                ) {
+
+                  <tr>
+
+                    <td>
+                      {{ item.serialNumber }}
+                    </td>
+
+                    <td>
+                      {{ item.itemName }}
+                    </td>
+
+                    <td>
+                      {{ item.unit }}
+                    </td>
+
+                    <td>
+                      {{ item.enquiryQuantity }}
+                    </td>
+
+                  </tr>
+
+                }
+
+              </tbody>
+
+            </table>
+
+          </div>
+
+        </div>
+
+
+        <!-- MESSAGE -->
+
+        @if (confirmMessage) {
+
+          <div
+            class="confirm-message"
+            [class.error]="
+              !confirmMessage
+                .toLowerCase()
+                .includes('success')
+            "
+          >
+            {{ confirmMessage }}
+          </div>
+
+        }
+
+
+        <!-- FOOTER -->
+
+        <div class="modal-footer">
+
+          <button
+            type="button"
+            class="cancel-button btn btn-sm"
+            [disabled]="confirming"
+            (click)="backToUpload()"
+          >
+            Back
+          </button>
+
+
+          <button
+            type="button"
+            class="upload-button btn btn-sm"
+            [disabled]="confirming"
+            (click)="goToSupplierSelection()"
+          >
+
+            <span>
+              Continue to Suppliers
+            </span>
+
+            <svg viewBox="0 0 24 24">
+
+              <path
+                d="M5 12h14"
+              ></path>
+
+              <path
+                d="m13 6 6 6-6 6"
+              ></path>
+
+            </svg>
+
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  }
+
+
+  <!-- =====================================================
+       SELECT SUPPLIERS MODAL
+  ====================================================== -->
+
+  @if (showSupplierModal && currentStep === 3) {
+
+    <div
+      class="modal-backdrop"
+      (click)="closeSupplierAssignment()"
+    >
+
+      <div
+        class="supplier-modal"
+        (click)="$event.stopPropagation()"
+      >
+
+        <!-- HEADER -->
+
+        <div class="modal-header">
+
+          <div>
+
+            <span class="section-label">
+              Step 3 of 3
+            </span>
+
+            <h2>
+              Select Suppliers
+            </h2>
+
+            <p>
+              Choose the suppliers who should receive this work enquiry.
+            </p>
+
+          </div>
+
+
+          <button
+            type="button"
+            class="close-button btn btn-sm"
+            [disabled]="sharing"
+            (click)="closeSupplierAssignment()"
+            aria-label="Close"
+          ><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+
+        </div>
+
+
+        <!-- STEP INDICATOR -->
+
+        <div class="flow-steps">
+
+          <div class="flow-step completed">
+
+            <span class="flow-step-number">
+              <i class="bi bi-check-lg" aria-hidden="true"></i>
+            </span>
+
+            <span>
+              Upload PDF
+            </span>
+
+          </div>
+
+
+          <div class="flow-step-line completed"></div>
+
+
+          <div class="flow-step completed">
+
+            <span class="flow-step-number">
+              <i class="bi bi-check-lg" aria-hidden="true"></i>
+            </span>
+
+            <span>
+              Review
+            </span>
+
+          </div>
+
+
+          <div class="flow-step-line completed"></div>
+
+
+          <div class="flow-step active">
+
+            <span class="flow-step-number">
+              3
+            </span>
+
+            <span>
+              Select Suppliers
+            </span>
+
+          </div>
+
+        </div>
+
+
+        <!-- ENQUIRY CARD -->
+
+        @if (previewData) {
+
+          <div class="assignment-enquiry-card">
+
+            <div class="assignment-document-icon">
+
+              <svg viewBox="0 0 24 24">
+
+                <path
+                  d="M6 3h9l4 4v14H6z"
+                ></path>
+
+                <path
+                  d="M14 3v5h5"
+                ></path>
+
+              </svg>
+
+            </div>
+
+
+            <div class="assignment-enquiry-info">
+
+              <span>
+                Work Enquiry
+              </span>
+
+              <strong>
+                {{ previewData.enquiryNumber }}
+              </strong>
+
+              <small>
+                {{ previewData.division }}
+                •
+                {{ previewData.items.length }}
+                works
+              </small>
+
+            </div>
+
+          </div>
+
+        }
+
+
+        <!-- SUPPLIER SECTION -->
+
+        <div class="supplier-selection-section">
+
+          <div class="supplier-section-title">
+
+            <div>
+
+              <h3>
+                Available Suppliers
+              </h3>
+
+            </div>
+
+
+            <div class="supplier-selection-summary">
+
+              <span class="supplier-count">
+                {{ availableSupplierCount }}
+                Available
+              </span>
+
+              <span class="selection-count">
+                {{ selectedSupplierCount }}
+                Selected
+              </span>
+
+            </div>
+
+          </div>
+
+
+          <!-- SEARCH -->
+
+          <div class="supplier-search-box">
+
+            <svg viewBox="0 0 24 24">
+
+              <circle
+                cx="11"
+                cy="11"
+                r="6.5"
+              ></circle>
+
+              <path
+                d="m16 16 4 4"
+              ></path>
+
+            </svg>
+
+
+            <input
+              type="search"
+              [(ngModel)]="supplierSearchTerm"
+              (ngModelChange)="onSupplierSearchChange()"
+              placeholder="Search supplier name, code, city or contact person..."
+             class="form-control">
+
+
+            @if (supplierSearchTerm) {
+
+              <button
+                type="button"
+                class="supplier-search-clear btn btn-sm"
+                (click)="clearSupplierSearch()"
+                aria-label="Clear search"
+              ><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+
+            }
+
+          </div>
+
+
+          <!-- SELECTION TOOLBAR -->
+
+          <div class="supplier-toolbar">
+
+            <span>
+
+              @if (supplierSearchTerm) {
+
+                Showing
+                <strong>
+                  {{ filteredSuppliers.length }}
+                </strong>
+                matching suppliers
+
+              } @else {
+
+                Showing all active suppliers
+
+              }
+
+            </span>
+
+
+            <div class="supplier-toolbar-actions">
+
+              <button
+                type="button"
+                class="supplier-text-button btn btn-sm"
+                [disabled]="filteredSuppliers.length === 0"
+                (click)="selectAllVisibleSuppliers()"
+              >
+                Select Visible
+              </button>
+
+
+              <button
+                type="button"
+                class="supplier-text-button muted btn btn-sm"
+                [disabled]="selectedSupplierCount === 0"
+                (click)="clearSupplierSelection()"
+              >
+                Clear Selection
+              </button>
+
+            </div>
+
+          </div>
+
+
+          <!-- LOADING -->
+
+          @if (loadingSuppliers) {
+
+            <div class="supplier-loading">
+
+              <span class="loading-spinner"></span>
+
+              <span>
+                Loading suppliers...
+              </span>
+
+            </div>
+
+          }
+
+
+          <!-- SUPPLIER LIST -->
+
+          @if (
+            !loadingSuppliers &&
+            filteredSuppliers.length > 0
+          ) {
+
+            <div class="supplier-list">
+
+              @for (
+                supplier of filteredSuppliers;
+                track supplier.supplier_id
+              ) {
+
+                <button
+                  type="button"
+                  class="supplier-option btn btn-sm"
+                  [class.selected]="
+                    isSupplierSelected(
+                      supplier.supplier_id
+                    )
+                  "
+                  (click)="
+                    toggleSupplierSelection(
+                      supplier.supplier_id
+                    )
+                  "
+                >
+
+                  <!-- CHECKBOX -->
+
+                  <span class="custom-checkbox">
+
+                    @if (
+                      isSupplierSelected(
+                        supplier.supplier_id
+                      )
+                    ) {
+
+                      <svg viewBox="0 0 24 24">
+
+                        <path
+                          d="m5 12 4 4L19 6"
+                        ></path>
+
+                      </svg>
+
+                    }
+
+                  </span>
+
+
+                  <!-- AVATAR -->
+
+                  <span class="supplier-option-avatar">
+
+                    {{
+                      getSupplierInitials(
+                        supplier
+                      )
+                    }}
+
+                  </span>
+
+
+                  <!-- INFO -->
+
+                  <span class="supplier-option-info">
+
+                    <strong>
+                      {{ supplier.supplier_name }}
+                    </strong>
+
+                    <span>
+
+                      {{
+                        getSupplierSecondaryInfo(
+                          supplier
+                        )
+                      }}
+
+                      @if (supplier.contact_person) {
+
+                        •
+                        {{ supplier.contact_person }}
+
+                      }
+
+                    </span>
+
+                  </span>
+
+
+                  <!-- SELECTED -->
+
+                  @if (
+                    isSupplierSelected(
+                      supplier.supplier_id
+                    )
+                  ) {
+
+                    <span class="supplier-selected-badge">
+                      Selected
+                    </span>
+
+                  }
+
+                </button>
+
+              }
+
+            </div>
+
+          }
+
+
+          <!-- EMPTY -->
+
+          @if (
+            !loadingSuppliers &&
+            filteredSuppliers.length === 0
+          ) {
+
+            <div class="supplier-empty">
+
+              <div class="supplier-empty-icon">
+
+                <svg viewBox="0 0 24 24">
+
+                  <circle
+                    cx="11"
+                    cy="11"
+                    r="6.5"
+                  ></circle>
+
+                  <path
+                    d="m16 16 4 4"
+                  ></path>
+
+                </svg>
+
+              </div>
+
+
+              <strong>
+                No suppliers found
+              </strong>
+
+              <span>
+
+                @if (supplierSearchTerm) {
+
+                  No suppliers match
+                  "{{ supplierSearchTerm }}".
+
+                } @else {
+
+                  No active suppliers are available.
+
+                }
+
+              </span>
+
+            </div>
+
+          }
+
+        </div>
+
+
+        <!-- MESSAGE -->
+
+        @if (supplierMessage) {
+
+          <div
+            class="supplier-message"
+            [class.error]="true"
+          >
+            {{ supplierMessage }}
+          </div>
+
+        }
+
+
+        <!-- FOOTER -->
+
+        <div class="modal-footer">
+
+          <div class="assignment-summary">
+
+            @if (selectedSupplierCount === 0) {
+
+              Select at least one supplier to continue.
+
+            } @else {
+
+              <strong>
+                {{ selectedSupplierCount }}
+              </strong>
+
+              supplier{{ selectedSupplierCount === 1 ? '' : 's' }}
+              selected
+
+            }
+
+          </div>
+
+
+          <div class="assignment-actions">
+
+            <button
+              type="button"
+              class="cancel-button btn btn-sm"
+              [disabled]="sharing"
+              (click)="backToReview()"
+            >
+              Back
+            </button>
+
+
+            <button
+              type="button"
+              class="assign-button primary btn btn-sm"
+              [disabled]="
+                selectedSupplierCount === 0 ||
+                sharing
+              "
+              (click)="openShareConfirmation()"
+            >
+
+              @if (sharing) {
+
+                <span class="button-spinner"></span>
+
+                <span>
+                  Sharing...
+                </span>
+
+              } @else {
+
+                <span>
+                  Confirm & Share
+                </span>
+
+                <svg viewBox="0 0 24 24">
+
+                  <path
+                    d="M5 12h14"
+                  ></path>
+
+                  <path
+                    d="m13 6 6 6-6 6"
+                  ></path>
+
+                </svg>
+
+              }
+
+            </button>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  }
+
+
+  <!-- =====================================================
+       SHARE CONFIRMATION
+  ====================================================== -->
+
+  @if (
+    showShareConfirmation &&
+    previewData
+  ) {
+
+    <div
+      class="modal-backdrop confirmation-backdrop"
+    >
+
+      <div class="share-confirmation-modal">
+
+        <div class="share-confirmation-icon">
+
+          <svg viewBox="0 0 24 24">
+
+            <path
+              d="M12 3 5 6v5c0 4.5 3 8.5 7 10 4-1.5 7-5.5 7-10V6l-7-3Z"
+            ></path>
+
+            <path
+              d="m9 12 2 2 4-4"
+            ></path>
+
+          </svg>
+
+        </div>
+
+
+        <h2>
+          Confirm & Share Enquiry?
+        </h2>
+
+
+        <p>
+          This enquiry will be shared with the selected suppliers.
+        </p>
+
+
+        <div class="share-confirmation-summary">
+
+          <div>
+
+            <span>
+              Enquiry
+            </span>
+
+            <strong>
+              {{ previewData.enquiryNumber }}
+            </strong>
+
+          </div>
+
+
+          <div>
+
+            <span>
+              Suppliers
+            </span>
+
+            <strong>
+              {{ selectedSupplierCount }}
+            </strong>
+
+          </div>
+
+
+          <div>
+
+            <span>
+              Works
+            </span>
+
+            <strong>
+              {{ previewData.items.length }}
+            </strong>
+
+          </div>
+
+        </div>
+
+
+        <div class="share-confirmation-actions">
+
+          <button
+            type="button"
+            class="cancel-button btn btn-sm"
+            (click)="closeShareConfirmation()"
+          >
+            Go Back
+          </button>
+
+
+          <button
+            type="button"
+            class="assign-button primary btn btn-sm"
+            (click)="confirmAndShare()"
+          >
+            Confirm & Share
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  }
+
+
+  <!-- =====================================================
+       VIEW ENQUIRY DETAILS MODAL
+  ====================================================== -->
+
+  @if (showViewModal) {
+
+    <div
+      class="modal-backdrop view-modal-backdrop"
+      (click)="closeViewEnquiry()"
+    >
+
+      <div
+        class="view-enquiry-modal"
+        (click)="$event.stopPropagation()"
+      >
+
+        <!-- HEADER -->
+
+        <div class="modal-header">
+
+          <div>
+
+            <span class="section-label">
+              Work Enquiry Details
+            </span>
+
+            <h2>
+              Enquiry Details
+            </h2>
+
+            <p>
+              View work enquiry information, work items and assigned suppliers.
+            </p>
+
+          </div>
+
+          <button
+            type="button"
+            class="close-button btn btn-sm"
+            [disabled]="viewLoading"
+            (click)="closeViewEnquiry()"
+            aria-label="Close"
+          ><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+
+        </div>
+
+        <!-- LOADING -->
+
+        @if (viewLoading) {
+
+          <div class="view-loading-state">
+
+            <span class="loading-spinner"></span>
+
+            <div>
+
+              <strong>
+                Loading enquiry details...
+              </strong>
+
+              <span>
+                Please wait while we fetch the latest enquiry information.
+              </span>
+
+            </div>
+
+          </div>
+
+        }
+
+        <!-- ERROR -->
+
+        @if (!viewLoading && viewErrorMessage) {
+
+          <div class="view-error-state">
+
+            <div class="view-error-icon">
+              !
+            </div>
+
+            <div>
+
+              <strong>
+                Unable to load enquiry
+              </strong>
+
+              <span>
+                {{ viewErrorMessage }}
+              </span>
+
+            </div>
+
+          </div>
+
+        }
+
+        <!-- CONTENT -->
+
+        @if (
+          !viewLoading &&
+          !viewErrorMessage &&
+          viewEnquiry
+        ) {
+
+          <div class="view-enquiry-content">
+
+            <!-- ENQUIRY SUMMARY -->
+
+            <section class="view-section">
+
+              <div class="view-section-header">
+
+                <div>
+
+                  <span class="section-label">
+                    Enquiry Information
+                  </span>
+
+                  <h3>
+                    Work Enquiry
+                  </h3>
+
+                </div>
+
+                <span
+                  class="status"
+                  [class]="getStatusClass(viewEnquiry.status)"
+                >
+
+                  <span class="status-dot"></span>
+
+                  {{ formatStatus(viewEnquiry.status) }}
+
+                </span>
+
+              </div>
+
+              <div class="view-summary-grid">
+
+                <div class="view-field">
+
+                  <span>
+                    Enquiry Number
+                  </span>
+
+                  <strong>
+                    {{ viewEnquiry.enquiry_number }}
+                  </strong>
+
+                </div>
+
+                <div class="view-field">
+
+                  <span>
+                    Division
+                  </span>
+
+                  <strong>
+                    {{ viewEnquiry.division }}
+                  </strong>
+
+                </div>
+
+                <div class="view-field">
+
+                  <span>
+                    Enquiry Date
+                  </span>
+
+                  <strong>
+                    {{ viewEnquiry.enquiry_date | date:'dd MMM yyyy' }}
+                  </strong>
+
+                </div>
+
+                <div class="view-field">
+
+                  <span>
+                    Valid Up To
+                  </span>
+
+                  <strong>
+                    {{ viewEnquiry.valid_up_to | date:'dd MMM yyyy' }}
+                  </strong>
+
+                </div>
+
+                <div class="view-field">
+
+                  <span>
+                    Total Works
+                  </span>
+
+                  <strong>
+                    {{ viewEnquiry.items?.length || 0 }}
+                  </strong>
+
+                </div>
+
+                <div class="view-field">
+
+                  <span>
+                    PDF File
+                  </span>
+
+                  <strong class="file-name">
+                    {{ viewEnquiry.pdf_file_name || '—' }}
+                  </strong>
+
+                </div>
+
+              </div>
+
+            </section>
+
+            <!-- ITEMS -->
+
+            <section class="view-section">
+
+              <div class="view-section-header">
+
+                <div>
+
+                  <span class="section-label">
+                    Work Items
+                  </span>
+
+                  <h3>
+                    Work Details
+                  </h3>
+
+                </div>
+
+                <span class="item-count-badge">
+                  {{ viewEnquiry.items?.length || 0 }} Works
+                </span>
+
+              </div>
+
+              @if (viewEnquiry.items && viewEnquiry.items.length > 0) {
+
+                <div class="view-table-wrapper table-responsive">
+
+                  <table class="view-table table align-middle">
+
+                    <thead>
+
+                      <tr>
+                        <th>S/N</th>
+                        <th>Work Description</th>
+                        <th>Unit</th>
+                        <th>Enquiry Qty</th>
+                      </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                      @for (item of viewEnquiry.items; track item.work_item_id) {
+
+                        <tr>
+
+                          <td>
+                            {{ item.serial_number }}
+                          </td>
+
+                          <td>
+                            <strong class="item-name">
+                              {{ item.work_description }}
+                            </strong>
+                          </td>
+
+                          <td>
+                            {{ item.unit || '—' }}
+                          </td>
+
+                          <td>
+                            <strong>
+                              {{ item.quantity }}
+                            </strong>
+                          </td>
+
+                        </tr>
+
+                      }
+
+                    </tbody>
+
+                  </table>
+
+                </div>
+
+              } @else {
+
+                <div class="view-empty-state">
+                  No work items found.
+                </div>
+
+              }
+
+            </section>
+
+            <!-- ASSIGNED SUPPLIERS -->
+
+            <section class="view-section">
+
+              <div class="view-section-header">
+
+                <div>
+
+                  <span class="section-label">
+                    Supplier Assignment
+                  </span>
+
+                  <h3>
+                    Assigned Suppliers
+                  </h3>
+
+                </div>
+
+                <span class="item-count-badge">
+                  {{ viewAssignedSuppliers.length }} Supplier{{ viewAssignedSuppliers.length === 1 ? '' : 's' }}
+                </span>
+
+              </div>
+
+              @if (viewLoadingSuppliers) {
+
+                <div class="view-loading-inline">
+                  <span class="loading-spinner"></span>
+                  <span>Loading assigned suppliers...</span>
+                </div>
+
+              }
+
+              @if (!viewLoadingSuppliers && viewAssignedSuppliers.length > 0) {
+
+                <div class="supplier-view-list">
+
+                  @for (supplier of viewAssignedSuppliers; track supplier.work_enquiry_supplier_id) {
+
+                    <div class="supplier-view-card">
+
+                      <div class="supplier-view-avatar">
+                        {{ supplier.supplier_name.charAt(0).toUpperCase() }}
+                      </div>
+
+                      <div class="supplier-view-info">
+
+                        <strong>
+                          {{ supplier.supplier_name }}
+                        </strong>
+
+                        <span>
+                          {{ supplier.supplier_code }}
+                          @if (supplier.city) {
+                            • {{ supplier.city }}
+                          }
+                        </span>
+
+                      </div>
+
+                      <div class="supplier-view-status">
+
+                        <span
+                          class="status"
+                          [class]="getStatusClass(supplier.response_status)"
+                        >
+                          <span class="status-dot"></span>
+                          {{ formatStatus(supplier.response_status) }}
+                        </span>
+
+                      </div>
+
+                    </div>
+
+                  }
+
+                </div>
+
+              }
+
+              @if (!viewLoadingSuppliers && viewAssignedSuppliers.length === 0) {
+
+                <div class="view-empty-state">
+                  No suppliers have been assigned to this enquiry.
+                </div>
+
+              }
+
+            </section>
+
+
+
+          </div>
+
+        }
+
+        <!-- FOOTER -->
+
+        <div class="modal-footer">
+
+          <div class="view-footer-info">
+
+            @if (viewEnquiry) {
+              Enquiry:
+              <strong>
+                {{ viewEnquiry.enquiry_number }}
+              </strong>
+            }
+
+          </div>
+
+          <button
+            type="button"
+            class="cancel-button btn btn-sm"
+            [disabled]="viewLoading"
+            (click)="closeViewEnquiry()"
+          >
+            Close
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  }
+
+
+  <!-- =====================================================
+       SUCCESS TOAST
+  ====================================================== -->
+
+  @if (shareSuccessMessage) {
+
+    <div class="success-toast">
+
+      <div class="success-toast-icon">
+
+        <svg viewBox="0 0 24 24">
+
+          <path
+            d="m5 12 4 4L19 6"
+          ></path>
+
+        </svg>
+
+      </div>
+
+
+      <div>
+
+        <strong>
+          Enquiry Shared Successfully
+        </strong>
+
+        <span>
+          {{ shareSuccessMessage }}
+        </span>
+
+      </div>
+
+    </div>
+
+  }
+
+</div>

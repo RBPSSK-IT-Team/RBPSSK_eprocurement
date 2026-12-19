@@ -1,0 +1,77 @@
+<div class="org-portal">
+  <!-- Top Organization Brand Bar -->
+  <header class="org-topbar">
+    <div class="org-topbar-inner">
+      <a routerLink="/login" class="org-brand">
+        <img
+          src="/rajarambapu-logo.jpg"
+          alt="Rajarambapu Sugar Logo"
+          class="org-top-logo"
+        />
+        <div>
+          <div class="org-name">Rajarambapu Patil Sahakari Sakhar Karkhana Ltd.</div>
+          <div class="org-sub">Rajaramnagar &bull; Purchase &amp; Vendor Portal</div>
+        </div>
+      </a>
+
+      <nav class="org-top-actions" aria-label="Portal navigation">
+        <a
+          routerLink="/login"
+          class="org-top-link"
+          [class.active]="activeTab === 'login'"
+        >
+          Sign In
+        </a>
+        <a
+          routerLink="/register"
+          class="org-top-cta"
+          [class.active]="activeTab === 'register'"
+        >
+          <i class="bi bi-person-plus me-1" aria-hidden="true"></i>
+          Vendor Registration
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Centered Focused Auth Card -->
+  <main class="org-main">
+    <div class="org-auth-card">
+      @if (activeTab !== 'forgot') {
+        <div class="org-auth-tabs" role="tablist">
+          <a
+            routerLink="/login"
+            role="tab"
+            class="org-auth-tab"
+            [class.active]="activeTab === 'login'"
+            [attr.aria-selected]="activeTab === 'login'"
+          >
+            Sign In
+          </a>
+          <a
+            routerLink="/register"
+            role="tab"
+            class="org-auth-tab"
+            [class.active]="activeTab === 'register'"
+            [attr.aria-selected]="activeTab === 'register'"
+          >
+            Register as Vendor
+          </a>
+        </div>
+      }
+
+      <ng-content></ng-content>
+    </div>
+  </main>
+
+  <footer class="org-footer">
+    <div class="org-footer-inner">
+      <span>&copy; Rajarambapu Patil Sahakari Sakhar Karkhana Ltd. &bull; Purchase &amp; Vendor Portal</span>
+      <div class="org-footer-links">
+        <a routerLink="/login">Sign In</a>
+        <a routerLink="/register">Vendor Registration</a>
+        <a routerLink="/forgot-password">Reset Password</a>
+      </div>
+    </div>
+  </footer>
+</div>

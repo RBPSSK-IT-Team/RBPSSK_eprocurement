@@ -1,0 +1,318 @@
+<div class="chairman-page">
+
+  <!-- Header -->
+  <div class="page-header d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+
+    <div class="header-content">
+
+      <div class="title-section">
+
+        <div class="title-icon">
+          <i class="bi bi-file-earmark-text"></i>
+        </div>
+
+        <div>
+          <h1>Purchase Enquiries</h1>
+
+          <p>
+            Review purchase enquiries and supplier responses
+          </p>
+        </div>
+
+      </div>
+
+      <div class="header-count">
+        <span>{{ enquiries.length }}</span>
+        <small>Enquiries</small>
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- Toolbar -->
+  <div class="toolbar">
+
+    <div class="search-box">
+
+      <i class="bi bi-search"></i>
+
+      <input
+        type="text"
+        [(ngModel)]="searchTerm"
+        placeholder="Search enquiry number, division or status"
+       class="form-control">
+
+      @if (searchTerm) {
+
+        <button
+          type="button"
+          class="clear-btn btn btn-sm"
+          (click)="searchTerm = ''"
+        >
+          <i class="bi bi-x"></i>
+        </button>
+
+      }
+
+    </div>
+
+
+    <button
+      type="button"
+      class="refresh-btn btn btn-sm"
+      (click)="loadEnquiries()"
+      [disabled]="loading"
+    >
+
+      <i
+        class="bi"
+        [class.bi-arrow-clockwise]="!loading"
+        [class.bi-arrow-repeat]="loading"
+      ></i>
+
+      Refresh
+
+    </button>
+
+  </div>
+
+
+  <!-- Loading -->
+  @if (loading) {
+
+    <div class="state-card">
+
+      <div class="loader"></div>
+
+      <h3>Loading enquiries...</h3>
+
+      <p>
+        Please wait while purchase enquiries are loaded.
+      </p>
+
+    </div>
+
+  }
+
+
+  <!-- Error -->
+  @if (!loading && errorMessage) {
+
+    <div class="state-card error-card alert border-0 shadow-sm rounded-3">
+
+      <div class="state-icon">
+        <i class="bi bi-exclamation-triangle"></i>
+      </div>
+
+      <h3>Unable to load enquiries</h3>
+
+      <p>{{ errorMessage }}</p>
+
+      <button
+        type="button"
+        class="retry-btn btn btn-sm"
+        (click)="retry()"
+      >
+        <i class="bi bi-arrow-clockwise"></i>
+        Try Again
+      </button>
+
+    </div>
+
+  }
+
+
+  <!-- Empty -->
+  @if (
+    !loading &&
+    !errorMessage &&
+    filteredEnquiries.length === 0
+  ) {
+
+    <div class="state-card">
+
+      <div class="state-icon empty-icon">
+        <i class="bi bi-inbox"></i>
+      </div>
+
+      <h3>No purchase enquiries found</h3>
+
+      <p>
+        There are no enquiries matching your search.
+      </p>
+
+    </div>
+
+  }
+
+
+  <!-- Enquiry Table -->
+  @if (
+    !loading &&
+    !errorMessage &&
+    filteredEnquiries.length > 0
+  ) {
+
+    <div class="table-card card border-0 shadow-sm rounded-3 overflow-hidden">
+
+      <div class="table-header">
+
+        <div>
+          <h2>Available Enquiries</h2>
+
+          <p>
+            {{ filteredEnquiries.length }}
+            enquiry{{ filteredEnquiries.length === 1 ? '' : 'ies' }}
+            available
+          </p>
+        </div>
+
+      </div>
+
+
+      <div class="table-wrapper table-responsive">
+
+        <table class="table-stack table align-middle">
+
+          <thead>
+
+            <tr>
+
+              <th>#</th>
+
+              <th>Enquiry Number</th>
+
+              <th>Division</th>
+
+              <th>Enquiry Date</th>
+
+              <th>Valid Up To</th>
+
+              <th>Suppliers</th>
+
+              <th>Status</th>
+
+              <th class="action-column">
+                Action
+              </th>
+
+            </tr>
+
+          </thead>
+
+
+          <tbody>
+
+            @for (
+              enquiry of filteredEnquiries;
+              track enquiry.enquiry_id;
+              let i = $index
+            ) {
+
+              <tr>
+
+                <td class="serial" data-label="#" data-stack="hide">
+                  {{ i + 1 }}
+                </td>
+
+
+                <td data-label="Enquiry Number" data-stack="title">
+
+                  <div class="enquiry-number">
+
+                    <span class="document-icon">
+                      <i class="bi bi-file-earmark-pdf"></i>
+                    </span>
+
+                    <div>
+                      <strong>
+                        {{ enquiry.enquiry_number }}
+                      </strong>
+
+                      <small>
+                        ID: {{ enquiry.enquiry_id }}
+                      </small>
+                    </div>
+
+                  </div>
+
+                </td>
+
+
+                <td data-label="Division">
+
+                  <span class="division">
+                    {{ enquiry.division || '-' }}
+                  </span>
+
+                </td>
+
+
+                <td data-label="Enquiry Date">
+                  {{ formatDate(enquiry.enquiry_date) }}
+                </td>
+
+
+                <td data-label="Valid Up To">
+                  {{ formatDate(enquiry.valid_up_to) }}
+                </td>
+
+
+                <td data-label="Suppliers">
+
+                  <span class="supplier-count">
+
+                    <i class="bi bi-buildings"></i>
+
+                    {{ enquiry.supplier_count }}
+
+                  </span>
+
+                </td>
+
+
+                <td data-label="Status">
+
+                  <span
+                    class="status-badge"
+                    [ngClass]="getStatusClass(enquiry.status)"
+                  >
+                    {{ enquiry.status.replace('_', ' ') }}
+                  </span>
+
+                </td>
+
+
+                <td class="action-column" data-label="Action" data-stack="actions">
+
+                  <button
+                    type="button"
+                    class="open-btn btn btn-sm"
+                    (click)="openEnquiry(enquiry)"
+                  >
+
+                    Open
+
+                    <i class="bi bi-arrow-right"></i>
+
+                  </button>
+
+                </td>
+
+              </tr>
+
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    </div>
+
+  }
+
+</div>

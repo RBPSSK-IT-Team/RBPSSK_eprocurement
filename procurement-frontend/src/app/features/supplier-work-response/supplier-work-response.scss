@@ -1,0 +1,73 @@
+:host { display: block; }
+
+.page-header .header-content { justify-content: flex-start; }
+.toolbar { padding: 14px 20px; border-bottom: 1px solid var(--n-100); align-items: center; justify-content: space-between; }
+.search-input { max-width: 360px; }
+.result-count { color: var(--n-600); font-size: var(--text-sm); }
+
+.detail-header { margin-bottom: 20px; }
+.detail-header .back-button { margin-bottom: 14px; }
+.detail-title-row { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px 20px; }
+.detail-title-row h1 { font-size: clamp(1.4rem, 1.1rem + 1vw, 1.9rem); font-weight: 600; margin: 0; overflow-wrap: anywhere; }
+.detail-title-row p { margin-top: 6px; color: var(--n-600); }
+
+.response-deadline-banner,
+.response-expired-banner {
+  display: flex; gap: 14px; margin-bottom: 16px; padding: 14px 16px; border-radius: 12px;
+  border: 1px solid #f5d79a; background: #fff6e0; color: #6b4509;
+}
+.response-expired-banner { border-color: #f3b4ad; background: #fdecea; color: #7a1a12; }
+.deadline-content p, .expired-content p { margin: 2px 0 0; font-size: 0.875rem; }
+
+.response-card { overflow: visible; }
+.response-card-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; }
+.locked-message {
+  display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 999px;
+  background: #eef0f3; color: #3a4350; font-size: 0.875rem; font-weight: 500;
+}
+
+.serial-column { width: 64px; }
+.unit-column { width: 110px; }
+.qty-column { width: 120px; }
+
+.input-wrapper { position: relative; }
+.input-wrapper .form-control { text-align: right; }
+.rate-input .currency { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #7a8494; pointer-events: none; }
+.rate-input .form-control { padding-left: 28px; }
+
+.response-actions {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px;
+  padding: 16px 20px; border-top: 1px solid #eef0f3; background: #fafbfc; border-radius: 0 0 12px 12px;
+}
+.action-note { display: flex; align-items: center; gap: 8px; color: #5b6573; font-size: 0.875rem; }
+.response-actions .action-buttons { margin-left: auto; }
+
+.quote-summary { display: flex; flex-wrap: wrap; gap: 20px 48px; }
+.quote-summary .label, .label { display: block; color: #5b6573; font-size: 0.8125rem; margin-bottom: 2px; }
+.quote-summary .amount { font-size: 1.5rem; }
+
+.status-badge {
+  display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 600;
+}
+.status-lg { font-size: 0.875rem; padding: 6px 14px; }
+.badge-submitted, .badge-valid { background: #e3f6ec; color: #067647; }
+.badge-draft { background: #fff1d6; color: #8a5a00; }
+.badge-pending { background: #eef0f3; color: #3a4350; }
+.badge-expired { background: #fdecea; color: #b42318; }
+
+/* Password modal (same look as the purchase response page) */
+.modal-backdrop {
+  position: fixed; inset: 0; z-index: 1050; display: flex; align-items: center; justify-content: center;
+  background: rgba(15, 23, 42, 0.55); padding: 16px;
+}
+.confirmation-modal {
+  width: min(440px, 100%); background: #fff; border-radius: 16px; padding: 28px 24px 22px;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25); text-align: center;
+}
+.confirmation-modal h2 { font-size: 1.25rem; margin: 8px 0; }
+.password-modal-icon { font-size: 2rem; color: #7c3aed; }
+.password-field { margin-top: 12px; }
+.password-error {
+  margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: #fdecea; color: #7a1a12;
+  font-size: 0.875rem; text-align: left;
+}

@@ -1,0 +1,29 @@
+:host { display: block; }
+
+.toolbar-card .refresh-button { margin-left: auto; }
+.toolbar-card .search-wrapper { max-width: 480px; }
+
+.page-header > .primary-button svg { width: 16px; height: 16px; }
+
+.action-buttons .icon-button {
+  --bs-btn-border-color: var(--n-200);
+  --bs-btn-bg: #fff;
+}
+.action-buttons .view-button:hover { --bs-btn-hover-color: var(--info-600); }
+.action-buttons .edit-button:hover { --bs-btn-hover-color: var(--brand-700); }
+.icon-button svg { width: 16px; height: 16px; }
+
+.contact-name, .phone-number { white-space: nowrap; }
+.table-header .section-label { display: none; }
+
+.error-card svg, .error-icon svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.error-card > div:not(.error-icon) span { display: block; }
+
+.premium-modal-body { padding-bottom: 8px; }
+.premium-form-modal .premium-modal-footer { justify-content: flex-end; }
+
+@media (max-width: 575.98px) {
+  .page-header > .primary-button { width: 100%; }
+  .toolbar-card .search-wrapper { flex-basis: 100%; max-width: none; }
+  .toolbar-card .refresh-button { margin-left: 0; width: 100%; }
+}

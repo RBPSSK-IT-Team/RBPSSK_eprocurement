@@ -1,0 +1,983 @@
+@if (mobileOpen) {
+  <button type="button" class="sidebar-backdrop" aria-label="Close navigation" (click)="closeMobile()"></button>
+}
+
+<aside class="sidebar" id="app-navigation" [class.mobile-open]="mobileOpen">
+
+  <!-- =====================================================
+       BRAND
+  ====================================================== -->
+
+  <div class="brand-section">
+
+    <div class="brand-logo">
+      RP
+    </div>
+
+    <div class="brand-details">
+
+      <div class="brand-name">
+        Rajarambapu
+      </div>
+
+      <div class="brand-subtitle">
+        Purchase Management
+      </div>
+
+    </div>
+
+    <button
+      type="button"
+      class="collapse-toggle"
+      (click)="toggleCollapsed()"
+      [attr.aria-label]="collapsed ? 'Expand sidebar' : 'Collapse sidebar'"
+      [attr.aria-pressed]="collapsed"
+    >
+      <i class="bi" [class.bi-chevron-bar-right]="collapsed" [class.bi-chevron-bar-left]="!collapsed" aria-hidden="true"></i>
+    </button>
+
+  </div>
+
+
+  <!-- =====================================================
+       NAVIGATION
+  ====================================================== -->
+
+  <nav
+    class="sidebar-navigation"
+    (click)="closeMobile()"
+    aria-label="Main navigation"
+  >
+
+    <!-- =====================================================
+         ADMIN NAVIGATION
+    ====================================================== -->
+
+    @if (isAdmin) {
+
+      <div class="navigation-group">
+
+        <!-- Dashboard -->
+
+        <a
+          class="navigation-item"
+          routerLink="/dashboard"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          [routerLinkActiveOptions]="{ exact: true }"
+          aria-label="Dashboard"
+        
+          [attr.title]="collapsed ? 'Dashboard' : null">
+
+          <span class="navigation-icon">
+
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+
+              <rect
+                x="3"
+                y="3"
+                width="7"
+                height="7"
+                rx="1"
+              ></rect>
+
+              <rect
+                x="14"
+                y="3"
+                width="7"
+                height="7"
+                rx="1"
+              ></rect>
+
+              <rect
+                x="3"
+                y="14"
+                width="7"
+                height="7"
+                rx="1"
+              ></rect>
+
+              <rect
+                x="14"
+                y="14"
+                width="7"
+                height="7"
+                rx="1"
+              ></rect>
+
+            </svg>
+
+          </span>
+
+          <span class="navigation-label">
+            Dashboard
+          </span>
+
+        </a>
+
+
+        <!-- Purchase Enquiries -->
+
+        <a
+          class="navigation-item"
+          routerLink="/purchase-enquiries"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          aria-label="Purchase Enquiries"
+        
+          [attr.title]="collapsed ? 'Purchase Enquiries' : null">
+
+          <span class="navigation-icon">
+
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+
+              <path d="M6 3h9l4 4v14H6z"></path>
+
+              <path d="M14 3v5h5"></path>
+
+              <path d="M9 13h6"></path>
+
+              <path d="M9 17h6"></path>
+
+            </svg>
+
+          </span>
+
+          <span class="navigation-label">
+            Purchase Enquiries
+          </span>
+
+        </a>
+
+
+        <!-- Work Enquiries -->
+        <a
+          class="navigation-item"
+          routerLink="/work-enquiries"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          aria-label="Work Enquiries"
+          [attr.title]="collapsed ? 'Work Enquiries' : null">
+          <span class="navigation-icon">
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4 2.6-2.6Z"></path>
+            </svg>
+          </span>
+          <span class="navigation-label">
+            Work Enquiries
+          </span>
+        </a>
+        <!-- Committee Meetings (Admin creates + groups PE/WE) -->
+        <a
+          class="navigation-item"
+          routerLink="/admin-meetings"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          aria-label="Committee Meetings"
+          [attr.title]="collapsed ? 'Committee Meetings' : null">
+          <span class="navigation-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="5" width="18" height="16" rx="2"></rect>
+              <path d="M16 3v4"></path>
+              <path d="M8 3v4"></path>
+              <path d="M3 11h18"></path>
+            </svg>
+          </span>
+          <span class="navigation-label">
+            Committee Meetings
+          </span>
+        </a>
+        <!-- Suppliers -->
+
+   <a
+  class="navigation-item"
+  routerLink="/suppliers"
+  routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+  aria-label="Suppliers"
+
+          [attr.title]="collapsed ? 'Suppliers' : null">
+
+  <span class="navigation-icon">
+
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+    >
+
+      <path d="M3 21h18"></path>
+
+      <path d="M5 21V7l7-4 7 4v14"></path>
+
+      <path d="M9 21v-5h6v5"></path>
+
+      <path d="M9 9h1"></path>
+
+      <path d="M14 9h1"></path>
+
+      <path d="M9 12h1"></path>
+
+      <path d="M14 12h1"></path>
+
+    </svg>
+
+  </span>
+
+
+  <span class="navigation-label">
+    Suppliers
+  </span>
+
+</a>
+
+        <!-- Vendor Onboarding & Approvals -->
+        <a
+          class="navigation-item"
+          routerLink="/vendor-onboarding"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          aria-label="Vendor Onboarding"
+          [attr.title]="collapsed ? 'Vendor Onboarding' : null">
+          <span class="navigation-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+              <circle cx="8.5" cy="7" r="4"></circle>
+              <path d="m17 11 2 2 4-4"></path>
+            </svg>
+          </span>
+          <span class="navigation-label">
+            Vendor Onboarding
+          </span>
+          @if (onboardingAlertCount > 0) {
+            <span
+              class="nav-alert-pill"
+              [class.reopen]="adminAlerts.pendingReopenRequests > 0"
+              [attr.title]="adminAlerts.pendingReopenRequests + ' reopen request(s), ' + adminAlerts.pendingApprovals + ' pending approval(s)'"
+            >
+              {{ onboardingAlertCount }}
+            </span>
+          }
+        </a>
+
+        <!-- Supplier Responses -->
+
+        <a
+          class="navigation-item"
+          routerLink="/admin-supplier-responses"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          aria-label="Supplier Responses"
+        
+          [attr.title]="collapsed ? 'Supplier Responses' : null">
+
+          <span class="navigation-icon">
+
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+
+              <path d="M4 5h16v12H8l-4 4z"></path>
+
+              <path d="m8 11 3 3 5-5"></path>
+
+            </svg>
+
+          </span>
+
+          <span class="navigation-label">
+            Supplier Responses
+          </span>
+
+        </a>
+
+      </div>
+
+
+      <!-- ===================================================
+           REVIEW
+      ==================================================== -->
+
+      <div class="navigation-section">
+
+        <div class="navigation-section-title">
+          Review
+        </div>
+
+
+        <!-- Committee Review -->
+
+        <a
+          class="navigation-item"
+          href="#"
+          aria-disabled="true"
+          aria-label="Committee Review"
+          (click)="$event.preventDefault()"
+        
+          [attr.title]="collapsed ? 'Committee Review' : null">
+
+          <span class="navigation-icon">
+
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+
+              <circle
+                cx="12"
+                cy="8"
+                r="3"
+              ></circle>
+
+              <path
+                d="M5 21v-2a7 7 0 0 1 14 0v2"
+              ></path>
+
+              <path
+                d="M19 11a3 3 0 0 1 0 6"
+              ></path>
+
+              <path
+                d="M21 21v-2a5 5 0 0 0-2-4"
+              ></path>
+
+            </svg>
+
+          </span>
+
+          <span class="navigation-label">
+            Committee Review
+          </span>
+
+        <span class="nav-soon">Soon</span>
+        </a>
+
+
+        <!-- Reports -->
+
+        <a
+          class="navigation-item"
+          href="#"
+          aria-disabled="true"
+          aria-label="Reports"
+          (click)="$event.preventDefault()"
+        
+          [attr.title]="collapsed ? 'Reports' : null">
+
+          <span class="navigation-icon">
+
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+
+              <path d="M4 19V5"></path>
+
+              <path d="M4 19h17"></path>
+
+              <rect
+                x="7"
+                y="12"
+                width="3"
+                height="5"
+              ></rect>
+
+              <rect
+                x="12"
+                y="9"
+                width="3"
+                height="8"
+              ></rect>
+
+              <rect
+                x="17"
+                y="6"
+                width="3"
+                height="11"
+              ></rect>
+
+            </svg>
+
+          </span>
+
+          <span class="navigation-label">
+            Reports
+          </span>
+
+        <span class="nav-soon">Soon</span>
+        </a>
+
+      </div>
+
+    }
+
+
+    <!-- =====================================================
+         SUPPLIER NAVIGATION
+    ====================================================== -->
+
+    @if (isSupplier) {
+
+      <div class="navigation-group">
+
+        @if (isApprovedSupplier) {
+          <!-- My Quotations -->
+
+          <a
+            class="navigation-item"
+            routerLink="/supplier-response"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+            aria-label="My Quotations"
+            [attr.title]="collapsed ? 'My Quotations' : null">
+
+            <span class="navigation-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 3h9l4 4v14H6z"></path>
+                <path d="M14 3v5h5"></path>
+                <path d="M9 13h6"></path>
+                <path d="M9 17h4"></path>
+                <path d="m15 17 1.5 1.5L19 16"></path>
+              </svg>
+            </span>
+
+            <span class="navigation-label">
+              My Quotations
+            </span>
+          </a>
+
+          <a
+            class="navigation-item"
+            routerLink="/supplier-work-response"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+            aria-label="Work Quotations"
+            [attr.title]="collapsed ? 'Work Quotations' : null">
+            <span class="navigation-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4 2.6-2.6Z"></path>
+              </svg>
+            </span>
+            <span class="navigation-label">
+              Work Quotations
+            </span>
+          </a>
+        } @else {
+          <a
+            class="navigation-item"
+            routerLink="/vendor-profile"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+            aria-label="Vendor Registration Profile"
+            [attr.title]="collapsed ? 'Registration Profile' : null">
+            <span class="navigation-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="8" r="3"></circle>
+                <path d="M5 21v-2a7 7 0 0 1 14 0v2"></path>
+              </svg>
+            </span>
+            <span class="navigation-label">
+              Registration Profile
+            </span>
+          </a>
+        }
+
+      </div>
+
+    }
+
+
+
+
+    <!-- =====================================================
+     CHAIRMAN NAVIGATION
+====================================================== -->
+
+@if (isChairman) {
+
+  <div class="navigation-group">
+
+    <!-- Dashboard -->
+
+    <a
+      class="navigation-item"
+      routerLink="/dashboard"
+      routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+      [routerLinkActiveOptions]="{ exact: true }"
+      aria-label="Dashboard"
+    
+          [attr.title]="collapsed ? 'Dashboard' : null">
+
+      <span class="navigation-icon">
+
+        <svg
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
+
+          <rect
+            x="3"
+            y="3"
+            width="7"
+            height="7"
+            rx="1"
+          ></rect>
+
+          <rect
+            x="14"
+            y="3"
+            width="7"
+            height="7"
+            rx="1"
+          ></rect>
+
+          <rect
+            x="3"
+            y="14"
+            width="7"
+            height="7"
+            rx="1"
+          ></rect>
+
+          <rect
+            x="14"
+            y="14"
+            width="7"
+            height="7"
+            rx="1"
+          ></rect>
+
+        </svg>
+
+      </span>
+
+      <span class="navigation-label">
+        Dashboard
+      </span>
+
+    </a>
+
+
+    <!-- Purchase Enquiries -->
+
+    <a
+      class="navigation-item"
+      routerLink="/chairman/enquiries"
+      routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+      aria-label="Purchase Enquiries"
+    
+          [attr.title]="collapsed ? 'Purchase Enquiries' : null">
+
+      <span class="navigation-icon">
+
+        <svg
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
+
+          <path d="M6 3h9l4 4v14H6z"></path>
+
+          <path d="M14 3v5h5"></path>
+
+          <path d="M9 13h6"></path>
+
+          <path d="M9 17h6"></path>
+
+        </svg>
+
+      </span>
+
+      <span class="navigation-label">
+        Purchase Enquiries
+      </span>
+
+    </a>
+
+
+    <!-- Work Enquiries -->
+
+    <a
+      class="navigation-item"
+      routerLink="/chairman/work-enquiries"
+      routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+      aria-label="Work Enquiries"
+    
+          [attr.title]="collapsed ? 'Work Enquiries' : null">
+
+      <span class="navigation-icon">
+
+        <svg
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
+
+          <path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4 2.6-2.6Z"></path>
+
+        </svg>
+
+      </span>
+
+      <span class="navigation-label">
+        Work Enquiries
+      </span>
+
+    </a>
+
+
+    <!-- Meetings -->
+
+    <a
+      class="navigation-item"
+      routerLink="/chairman/meetings"
+      routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+      aria-label="Committee Meetings"
+    
+          [attr.title]="collapsed ? 'Committee Meetings' : null">
+
+      <span class="navigation-icon">
+
+        <svg
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
+
+          <rect
+            x="3"
+            y="4"
+            width="18"
+            height="17"
+            rx="2"
+          ></rect>
+
+          <path d="M8 2v4"></path>
+
+          <path d="M16 2v4"></path>
+
+          <path d="M3 10h18"></path>
+
+          <path d="M8 14h3"></path>
+
+          <path d="M8 17h6"></path>
+
+        </svg>
+
+      </span>
+
+      <span class="navigation-label">
+        Committee Meetings
+      </span>
+
+    </a>
+
+    <!-- Comparative -->
+
+<a
+  class="navigation-item"
+  routerLink="/chairman/comparative"
+  routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+  aria-label="Comparative"
+
+          [attr.title]="collapsed ? 'Comparative' : null">
+
+  <span class="navigation-icon">
+
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+    >
+
+      <!-- Comparison / chart icon -->
+      <path d="M4 19V5"></path>
+
+      <path d="M4 19h17"></path>
+
+      <rect
+        x="7"
+        y="11"
+        width="3"
+        height="6"
+      ></rect>
+
+      <rect
+        x="12"
+        y="8"
+        width="3"
+        height="9"
+      ></rect>
+
+      <rect
+        x="17"
+        y="5"
+        width="3"
+        height="12"
+      ></rect>
+
+    </svg>
+
+  </span>
+
+  <span class="navigation-label">
+    Comparative
+  </span>
+
+</a>
+
+
+
+
+  
+  </div>
+
+
+  <!-- Chairman Section -->
+
+  <div class="navigation-section">
+
+    <div class="navigation-section-title">
+      Committee
+    </div>
+
+
+    <!-- Reports -->
+
+    <a
+      class="navigation-item"
+      href="#"
+          aria-disabled="true"
+      aria-label="Reports"
+      (click)="$event.preventDefault()"
+    
+          [attr.title]="collapsed ? 'Reports' : null">
+
+      <span class="navigation-icon">
+
+        <svg
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
+
+          <path d="M4 19V5"></path>
+
+          <path d="M4 19h17"></path>
+
+          <rect
+            x="7"
+            y="12"
+            width="3"
+            height="5"
+          ></rect>
+
+          <rect
+            x="12"
+            y="9"
+            width="3"
+            height="8"
+          ></rect>
+
+          <rect
+            x="17"
+            y="6"
+            width="3"
+            height="11"
+          ></rect>
+
+        </svg>
+
+      </span>
+
+      <span class="navigation-label">
+        Reports
+      </span>
+
+    <span class="nav-soon">Soon</span>
+        </a>
+
+  </div>
+
+}
+
+
+    <!-- =====================================================
+         SYSTEM
+    ====================================================== -->
+
+    @if (isAdmin || isSupplier) {
+    <div class="navigation-section">
+
+      <div class="navigation-section-title">
+        System
+      </div>
+
+
+      <!-- ===================================================
+           SETTINGS - ADMIN
+      ==================================================== -->
+
+      @if (isAdmin) {
+
+        <a
+          class="navigation-item"
+          href="#"
+          aria-disabled="true"
+          aria-label="Settings"
+          (click)="$event.preventDefault()"
+        
+          [attr.title]="collapsed ? 'Settings' : null">
+
+          <span class="navigation-icon">
+
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+
+              <circle
+                cx="12"
+                cy="12"
+                r="3"
+              ></circle>
+
+              <path
+                d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.8 1.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6V21h-2.6v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1-1.8-1.8.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H6.4v-2.6h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1 1.8-1.8.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.6V6h2.6v.1a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1 1.8 1.8-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.1v2.6h-.1a1.7 1.7 0 0 0-1.6 1z"
+              ></path>
+
+            </svg>
+
+          </span>
+
+          <span class="navigation-label">
+            Settings
+          </span>
+
+        <span class="nav-soon">Soon</span>
+        </a>
+
+      }
+
+
+      <!-- ===================================================
+           MY ACCOUNT - SUPPLIER
+      ==================================================== -->
+
+      @if (isSupplier) {
+
+        <a
+          class="navigation-item"
+          routerLink="/vendor-profile"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          aria-label="Vendor Profile"
+          [attr.title]="collapsed ? 'Vendor Profile' : null">
+
+          <span class="navigation-icon">
+
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+
+              <circle
+                cx="12"
+                cy="8"
+                r="3"
+              ></circle>
+
+              <path
+                d="M5 21v-2a7 7 0 0 1 14 0v2"
+              ></path>
+
+            </svg>
+
+          </span>
+
+          <span class="navigation-label">
+            Vendor Profile
+          </span>
+
+        </a>
+
+      }
+
+    </div>
+    }
+
+  </nav>
+
+
+  <!-- =====================================================
+       BOTTOM AREA
+  ====================================================== -->
+
+  <div class="sidebar-bottom">
+
+
+    @if (user) {
+      <div class="sidebar-user">
+        <span class="sidebar-user-avatar" aria-hidden="true">{{ (user.fullName || user.username || 'U').charAt(0).toUpperCase() }}</span>
+        <span class="sidebar-user-copy">
+          <strong>{{ user.fullName || user.username }}</strong>
+          <small>{{ roleLabel }}</small>
+        </span>
+      </div>
+    }
+
+
+
+    <!-- ===================================================
+         SECURITY CARD
+    ==================================================== -->
+
+
+
+    <!-- ===================================================
+         LOGOUT - ALL ROLES
+    ==================================================== -->
+
+    <button
+      type="button"
+      class="navigation-item logout-button btn btn-sm"
+      aria-label="Logout"
+      (click)="logout()"
+    
+          [attr.title]="collapsed ? 'Logout' : null">
+
+      <span class="navigation-icon">
+
+        <svg
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
+
+          <path d="M10 5H5v14h5"></path>
+
+          <path d="M13 8l4 4-4 4"></path>
+
+          <path d="M17 12H9"></path>
+
+        </svg>
+
+      </span>
+
+      <span class="navigation-label">
+        Logout
+      </span>
+
+    </button>
+
+  </div>
+
+</aside>

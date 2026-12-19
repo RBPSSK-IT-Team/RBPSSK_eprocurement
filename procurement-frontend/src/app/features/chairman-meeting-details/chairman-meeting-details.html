@@ -1,0 +1,789 @@
+
+<div class="meeting-details-page">
+
+  <!-- PAGE HEADER -->
+  <div class="page-header d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+
+    <div class="header-left">
+
+      <button
+        type="button"
+        class="back-btn btn btn-sm"
+        (click)="goBack()"
+        title="Back to meetings">
+        <i class="bi bi-arrow-left"></i>
+      </button>
+
+      <div class="page-icon">
+        <i class="bi bi-calendar-event"></i>
+      </div>
+
+      <div class="title-content">
+
+        <div class="breadcrumb">
+          Chairman / Committee Meetings / Meeting Details
+        </div>
+
+        <h1>Meeting Details</h1>
+
+        @if (meeting) {
+          <p>{{ meeting.meeting_number }}</p>
+        }
+
+      </div>
+
+    </div>
+
+    <div class="d-flex flex-wrap align-items-center gap-2">
+
+      <!-- DOWNLOAD MEETING AGENDA PDF -->
+      <button
+        type="button"
+        class="agenda-pdf-btn btn btn-sm"
+        (click)="downloadMeetingAgendaPdf()"
+        [disabled]="loading || pdfDownloading || !meeting">
+
+        <i
+          class="bi"
+          [class.bi-file-earmark-pdf]="!pdfDownloading"
+          [class.bi-arrow-repeat]="pdfDownloading">
+        </i>
+
+        <span>
+          {{ pdfDownloading ? 'Generating PDF...' : 'Meeting Agenda PDF' }}
+        </span>
+
+      </button>
+
+      <!-- DOWNLOAD MEETING COMPARATIVE PDF (Purchase + Work enquiries) -->
+      <button
+        type="button"
+        class="agenda-pdf-btn btn btn-sm"
+        (click)="downloadComparativePdf()"
+        [disabled]="loading || comparativePdfDownloading || !meeting">
+
+        <i
+          class="bi"
+          [class.bi-file-earmark-bar-graph]="!comparativePdfDownloading"
+          [class.bi-arrow-repeat]="comparativePdfDownloading">
+        </i>
+
+        <span>
+          {{ comparativePdfDownloading ? 'Generating PDF...' : 'Comparative PDF' }}
+        </span>
+
+      </button>
+
+      <!-- REFRESH -->
+      <button
+        type="button"
+        class="refresh-btn btn btn-sm"
+        (click)="refresh()"
+        [disabled]="loading">
+
+        <i
+          class="bi"
+          [class.bi-arrow-clockwise]="!loading"
+          [class.bi-arrow-repeat]="loading">
+        </i>
+
+        <span>Refresh</span>
+
+      </button>
+
+    </div>
+
+  </div>
+
+
+  <!-- PDF DOWNLOAD ERROR -->
+  @if (pdfErrorMessage) {
+
+    <div
+      class="alert alert-danger py-2 mb-3"
+      role="alert">
+
+      <i class="bi bi-exclamation-triangle me-2"></i>
+
+      {{ pdfErrorMessage }}
+
+      <button
+        type="button"
+        class="btn-close float-end"
+        aria-label="Close"
+        (click)="pdfErrorMessage = ''">
+      </button>
+
+    </div>
+
+  }
+
+
+  <!-- MEETING LOAD ERROR -->
+  @if (errorMessage) {
+
+    <div class="error-card alert border-0 shadow-sm rounded-3">
+
+      <div class="error-icon">
+        <i class="bi bi-exclamation-triangle"></i>
+      </div>
+
+      <div class="error-content">
+
+        <strong>Unable to load meeting</strong>
+
+        <p>{{ errorMessage }}</p>
+
+      </div>
+
+      <button
+        type="button"
+        (click)="refresh()"
+        class="btn btn-sm">
+        Try Again
+      </button>
+
+    </div>
+
+  }
+
+
+  <!-- LOADING -->
+  @if (loading && !meeting) {
+
+    <div class="loading-card card border-0 shadow-sm rounded-3">
+
+      <div class="loader"></div>
+
+      <h3>Loading meeting details...</h3>
+
+      <p>Please wait.</p>
+
+    </div>
+
+  }
+
+
+  @if (meeting && !loading) {
+
+    <!-- MEETING SUMMARY -->
+    <div class="meeting-summary-card card border-0 shadow-sm rounded-3">
+
+      <div class="meeting-summary-main">
+
+        <div class="large-meeting-icon">
+          <i class="bi bi-people"></i>
+        </div>
+
+        <div class="meeting-main-content">
+
+          <span class="meeting-number">
+            {{ meeting.meeting_number }}
+          </span>
+
+          <h2>{{ meeting.meeting_name }}</h2>
+
+          <div class="meeting-meta">
+
+            <span>
+              <i class="bi bi-calendar3"></i>
+              {{ formatDate(meeting.meeting_date) }}
+            </span>
+
+            <span>
+              <i class="bi bi-clock"></i>
+              {{ formatDateTime(meeting.created_at) }}
+            </span>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="meeting-summary-side">
+
+        <span
+          class="meeting-status"
+          [ngClass]="getMeetingStatusClass()">
+
+          {{ getMeetingStatus() }}
+
+        </span>
+
+        <div class="enquiry-total">
+          <strong>{{ enquiries.length }}</strong>
+          <span>Purchase Enquiries</span>
+        </div>
+        <div class="enquiry-total">
+          <strong>{{ workEnquiries.length }}</strong>
+          <span>Work Enquiries</span>
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- UNIFIED SEARCH & TYPE FILTER -->
+    <div class="toolbar mb-3">
+      <div class="btn-group btn-group-sm" role="group" aria-label="Enquiry type filter">
+        <button
+          type="button"
+          class="btn"
+          [class.btn-primary]="enquiryTypeFilter === 'ALL'"
+          [class.btn-outline-secondary]="enquiryTypeFilter !== 'ALL'"
+          (click)="enquiryTypeFilter = 'ALL'">
+          All ({{ totalMeetingEnquiriesCount }})
+        </button>
+        <button
+          type="button"
+          class="btn"
+          [class.btn-primary]="enquiryTypeFilter === 'PE'"
+          [class.btn-outline-secondary]="enquiryTypeFilter !== 'PE'"
+          (click)="enquiryTypeFilter = 'PE'">
+          Purchase Enquiries ({{ enquiries.length }})
+        </button>
+        <button
+          type="button"
+          class="btn"
+          [class.btn-primary]="enquiryTypeFilter === 'WE'"
+          [class.btn-outline-secondary]="enquiryTypeFilter !== 'WE'"
+          (click)="enquiryTypeFilter = 'WE'">
+          Work Enquiries ({{ workEnquiries.length }})
+        </button>
+      </div>
+
+      <div class="search-box">
+
+        <i class="bi bi-search"></i>
+
+        <input
+          type="text"
+          [(ngModel)]="searchTerm"
+          placeholder="Search purchase or work enquiry..."
+          class="form-control"
+          aria-label="Search meeting enquiries">
+
+        @if (searchTerm) {
+
+          <button
+            type="button"
+            class="clear-search btn btn-sm"
+            (click)="searchTerm = ''"
+            aria-label="Clear search">
+
+            <i class="bi bi-x"></i>
+
+          </button>
+
+        }
+
+      </div>
+
+    </div>
+
+
+    <!-- EMPTY MEETING (NEITHER PE NOR WE) -->
+    @if (enquiries.length === 0 && workEnquiries.length === 0) {
+
+      <div class="empty-card card border-0 shadow-sm rounded-3">
+
+        <div class="empty-icon">
+          <i class="bi bi-file-earmark-x"></i>
+        </div>
+
+        <h3>No Enquiries in Meeting</h3>
+
+        <p>
+          No purchase or work enquiries are assigned to this committee meeting.
+        </p>
+
+      </div>
+
+    }
+
+
+    <!-- PURCHASE ENQUIRIES SECTION -->
+    @if (showPurchaseSection) {
+
+      <div class="toolbar">
+
+        <div class="section-heading">
+
+          <div class="section-icon">
+            <i class="bi bi-file-earmark-text"></i>
+          </div>
+
+          <div>
+
+            <h2>Purchase Enquiries</h2>
+
+            <p>
+              Purchase enquiries selected for this committee meeting
+            </p>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      @if (filteredEnquiries.length === 0) {
+        <div class="empty-card card border-0 shadow-sm rounded-3 mb-4">
+          <div class="empty-icon">
+            <i class="bi bi-search"></i>
+          </div>
+          <h3>No matching Purchase Enquiries</h3>
+          <p>No purchase enquiries match "{{ searchTerm }}".</p>
+        </div>
+      }
+    }
+
+
+    <!-- DESKTOP ENQUIRY TABLE -->
+    @if (showPurchaseSection && filteredEnquiries.length > 0) {
+
+      <div class="enquiries-card d-none d-md-block">
+
+        <div class="table-wrapper table-responsive">
+
+          <table class="enquiries-table table align-middle">
+
+            <thead>
+              <tr>
+
+                <th class="serial-column">#</th>
+
+                <th>Enquiry</th>
+
+                <th>Division</th>
+
+                <th>Enquiry Date</th>
+
+                <th>Valid Up To</th>
+
+                <th>Suppliers</th>
+
+                <th>Status</th>
+
+                <th class="action-column">Action</th>
+
+              </tr>
+            </thead>
+
+            <tbody>
+
+              @for (
+                enquiry of filteredEnquiries;
+                track enquiry.enquiry_id;
+                let i = $index
+              ) {
+
+                <tr>
+
+                  <!-- SERIAL -->
+                  <td class="serial-column">
+                    <span class="serial-number">
+                      {{ i + 1 }}
+                    </span>
+                  </td>
+
+                  <!-- ENQUIRY -->
+                  <td>
+
+                    <div class="enquiry-info">
+
+                      <strong>
+                        {{ enquiry.enquiry_number }}
+                      </strong>
+
+                      <span>
+                        {{ enquiry.pdf_file_name }}
+                      </span>
+
+                    </div>
+
+                  </td>
+
+                  <!-- DIVISION -->
+                  <td>
+
+                    <span class="division-text">
+                      {{ enquiry.division || '-' }}
+                    </span>
+
+                  </td>
+
+                  <!-- ENQUIRY DATE -->
+                  <td>
+
+                    <span class="date-text">
+                      {{ formatDate(enquiry.enquiry_date) }}
+                    </span>
+
+                  </td>
+
+                  <!-- VALID UP TO -->
+                  <td>
+
+                    <span class="date-text">
+                      {{ formatDate(enquiry.valid_up_to) }}
+                    </span>
+
+                  </td>
+
+                  <!-- SUPPLIERS -->
+                  <td>
+
+                    <div class="supplier-count">
+
+                      <i class="bi bi-building"></i>
+
+                      <strong>
+                        {{ enquiry.submitted_count ?? enquiry.supplier_count ?? 0 }} / {{ enquiry.supplier_count || 0 }}
+                      </strong>
+
+                    </div>
+
+                  </td>
+
+                  <!-- STATUS -->
+                  <td>
+
+                    <span
+                      class="enquiry-status"
+                      [ngClass]="getEnquiryStatusClass(enquiry.status)">
+
+                      {{ enquiry.status }}
+
+                    </span>
+
+                  </td>
+
+                  <!-- ACTION -->
+                  <td class="action-column">
+
+                    <button
+                      type="button"
+                      class="view-btn btn btn-sm"
+                      (click)="openEnquiry(enquiry)">
+
+                      View
+
+                      <i class="bi bi-arrow-right"></i>
+
+                    </button>
+
+                  </td>
+
+                </tr>
+
+              }
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+      </div>
+
+
+      <!-- MOBILE ENQUIRY CARDS -->
+      <div class="mobile-enquiries d-block d-md-none">
+
+        @for (
+          enquiry of filteredEnquiries;
+          track enquiry.enquiry_id;
+          let i = $index
+        ) {
+
+          <div class="mobile-enquiry-card">
+
+            <div class="mobile-card-header">
+
+              <div class="mobile-file-icon">
+                <i class="bi bi-file-earmark-text"></i>
+              </div>
+
+              <div class="mobile-title">
+
+                <strong>
+                  {{ enquiry.enquiry_number }}
+                </strong>
+
+                <span>
+                  {{ enquiry.pdf_file_name }}
+                </span>
+
+              </div>
+
+              <span
+                class="enquiry-status"
+                [ngClass]="getEnquiryStatusClass(enquiry.status)">
+
+                {{ enquiry.status }}
+
+              </span>
+
+            </div>
+
+
+            <div class="mobile-info-grid">
+
+              <div>
+
+                <span>Serial Number</span>
+
+                <strong>{{ i + 1 }}</strong>
+
+              </div>
+
+              <div>
+
+                <span>Division</span>
+
+                <strong>
+                  {{ enquiry.division || '-' }}
+                </strong>
+
+              </div>
+
+              <div>
+
+                <span>Suppliers</span>
+
+                <strong>
+                  <i class="bi bi-building"></i>
+                  {{ enquiry.supplier_count || 0 }}
+                </strong>
+
+              </div>
+
+              <div>
+
+                <span>Enquiry Date</span>
+
+                <strong>
+                  {{ formatDate(enquiry.enquiry_date) }}
+                </strong>
+
+              </div>
+
+              <div>
+
+                <span>Valid Up To</span>
+
+                <strong>
+                  {{ formatDate(enquiry.valid_up_to) }}
+                </strong>
+
+              </div>
+
+            </div>
+
+
+            <button
+              type="button"
+              class="mobile-view-btn btn btn-sm"
+              (click)="openEnquiry(enquiry)">
+
+              View Enquiry
+
+              <i class="bi bi-arrow-right"></i>
+
+            </button>
+
+          </div>
+
+        }
+
+      </div>
+
+    }
+
+
+    <!-- =====================================================
+         WORK ENQUIRIES (WE) - same meeting as PE
+    ====================================================== -->
+    @if (showWorkSection) {
+      <div class="toolbar mt-4">
+        <div class="section-heading">
+          <div class="section-icon">
+            <i class="bi bi-tools"></i>
+          </div>
+          <div>
+            <h2>Work Enquiries</h2>
+            <p>
+              Work enquiries selected for this committee meeting
+            </p>
+          </div>
+        </div>
+      </div>
+
+      @if (filteredWorkEnquiries.length === 0) {
+        <div class="empty-card card border-0 shadow-sm rounded-3">
+          <div class="empty-icon">
+            <i class="bi bi-search"></i>
+          </div>
+          <h3>No matching Work Enquiries</h3>
+          <p>No work enquiries match "{{ searchTerm }}".</p>
+        </div>
+      } @else {
+        <!-- DESKTOP WORK ENQUIRY TABLE -->
+        <div class="enquiries-card d-none d-md-block">
+          <div class="table-wrapper table-responsive">
+            <table class="enquiries-table table align-middle">
+              <thead>
+                <tr>
+                  <th class="serial-column">#</th>
+                  <th>Work Enquiry</th>
+                  <th>Division</th>
+                  <th>Enquiry Date</th>
+                  <th>Valid Up To</th>
+                  <th>Responses</th>
+                  <th>Status</th>
+                  <th class="action-column text-end">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (
+                  workEnquiry of filteredWorkEnquiries;
+                  track workEnquiry.work_enquiry_id;
+                  let i = $index
+                ) {
+                  <tr>
+                    <td class="serial-column">
+                      <span class="serial-number">
+                        {{ i + 1 }}
+                      </span>
+                    </td>
+                    <td>
+                      <div class="enquiry-info">
+                        <strong>
+                          {{ workEnquiry.enquiry_number }}
+                        </strong>
+                        <span>
+                          {{ workEnquiry.pdf_file_name }}
+                        </span>
+                      </div>
+                    </td>
+                    <td>
+                      <span class="division-text">
+                        {{ workEnquiry.division || '-' }}
+                      </span>
+                    </td>
+                    <td>
+                      <span class="date-text">
+                        {{ formatDate(workEnquiry.enquiry_date) }}
+                      </span>
+                    </td>
+                    <td>
+                      <span class="date-text">
+                        {{ formatDate(workEnquiry.valid_up_to) }}
+                      </span>
+                    </td>
+                    <td>
+                      <div class="supplier-count">
+                        <i class="bi bi-building"></i>
+                        <strong>
+                          {{ workEnquiry.submitted_suppliers || 0 }} / {{ workEnquiry.total_suppliers || 0 }}
+                        </strong>
+                      </div>
+                    </td>
+                    <td>
+                      <span
+                        class="enquiry-status"
+                        [ngClass]="getEnquiryStatusClass(workEnquiry.status)">
+                        {{ workEnquiry.status }}
+                      </span>
+                    </td>
+                    <td class="action-column text-end">
+                      <button
+                        type="button"
+                        class="view-btn btn btn-sm"
+                        (click)="openWorkEnquiry(workEnquiry)">
+                        View Quotations
+                        <i class="bi bi-arrow-right"></i>
+                      </button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- MOBILE WORK ENQUIRY CARDS -->
+        <div class="mobile-enquiries d-block d-md-none">
+          @for (
+            workEnquiry of filteredWorkEnquiries;
+            track workEnquiry.work_enquiry_id;
+            let i = $index
+          ) {
+            <div class="mobile-enquiry-card">
+              <div class="mobile-card-header">
+                <div class="mobile-file-icon">
+                  <i class="bi bi-tools"></i>
+                </div>
+                <div class="mobile-title">
+                  <strong>
+                    {{ workEnquiry.enquiry_number }}
+                  </strong>
+                  <span>
+                    {{ workEnquiry.pdf_file_name }}
+                  </span>
+                </div>
+                <span
+                  class="enquiry-status"
+                  [ngClass]="getEnquiryStatusClass(workEnquiry.status)">
+                  {{ workEnquiry.status }}
+                </span>
+              </div>
+              <div class="mobile-info-grid">
+                <div>
+                  <span>Serial Number</span>
+                  <strong>{{ i + 1 }}</strong>
+                </div>
+                <div>
+                  <span>Division</span>
+                  <strong>
+                    {{ workEnquiry.division || '-' }}
+                  </strong>
+                </div>
+                <div>
+                  <span>Responses</span>
+                  <strong>
+                    {{ workEnquiry.submitted_suppliers || 0 }} / {{ workEnquiry.total_suppliers || 0 }}
+                  </strong>
+                </div>
+                <div>
+                  <span>Enquiry Date</span>
+                  <strong>
+                    {{ formatDate(workEnquiry.enquiry_date) }}
+                  </strong>
+                </div>
+                <div>
+                  <span>Valid Up To</span>
+                  <strong>
+                    {{ formatDate(workEnquiry.valid_up_to) }}
+                  </strong>
+                </div>
+              </div>
+              <button
+                type="button"
+                class="mobile-view-btn btn btn-sm"
+                (click)="openWorkEnquiry(workEnquiry)">
+                View Quotations
+                <i class="bi bi-arrow-right"></i>
+              </button>
+            </div>
+          }
+        </div>
+      }
+    }
+
+  }
+
+</div>

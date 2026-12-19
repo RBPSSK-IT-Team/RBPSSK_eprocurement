@@ -1,0 +1,26 @@
+:host { display: block; }
+
+.header-left { flex: 1 1 auto; align-items: flex-start; }
+.header-left > .back-btn { margin-top: 2px; }
+
+.summary-icon svg { width: 18px; height: 18px; }
+
+.error-box {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px;
+  margin-bottom: 16px; padding: 12px 14px;
+  border: 1px solid var(--danger-border); border-radius: var(--r-lg);
+}
+.error-box svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; color: var(--danger-600); }
+.error-box span { flex: 1 1 200px; min-width: 0; }
+
+.empty-state { background: #fff; border-radius: var(--r-lg); box-shadow: var(--shadow-card); margin-bottom: 16px; }
+.loading-state { background: #fff; border-radius: var(--r-lg); box-shadow: var(--shadow-card); margin-bottom: 16px; flex-direction: row; justify-content: center; }
+
+.date { color: var(--n-800); white-space: nowrap; }
+.compare-btn svg { width: 15px; height: 15px; }
+.table-wrapper .supplier-count svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.status-badge { text-transform: none; }
+
+@media (max-width: 767.98px) {
+  .page-header .refresh-btn { width: 100%; }
+}

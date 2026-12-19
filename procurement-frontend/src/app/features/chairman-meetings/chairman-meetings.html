@@ -1,0 +1,321 @@
+<div class="meetings-page">
+
+  <!-- =====================================================
+       PAGE HEADER
+  ====================================================== -->
+
+  <div class="page-header d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+
+    <div class="header-left">
+
+      <div class="page-icon">
+        <i class="bi bi-people"></i>
+      </div>
+
+      <div>
+
+        <div class="breadcrumb">
+          Chairman / Committee Meetings
+        </div>
+
+        <h1>
+          Committee Meetings
+        </h1>
+
+        <p>
+          Committee meetings created by the Admin, with their Purchase and Work enquiries
+        </p>
+
+      </div>
+
+    </div>
+
+
+    <div class="header-actions">
+
+      <button
+        type="button"
+        class="refresh-btn btn btn-sm"
+        (click)="refresh()"
+        [disabled]="loading"
+      >
+
+        <i
+          class="bi"
+          [class.bi-arrow-clockwise]="!loading"
+          [class.bi-arrow-repeat]="loading"
+        ></i>
+
+        <span>
+          Refresh
+        </span>
+
+      </button>
+
+    </div>
+
+  </div>
+
+
+
+  <!-- =====================================================
+       TOOLBAR
+  ====================================================== -->
+
+  <div class="toolbar">
+
+    <div class="search-box">
+
+      <i class="bi bi-search"></i>
+
+      <input
+        type="text"
+        [(ngModel)]="searchTerm"
+        placeholder="Search meeting number, name..."
+       class="form-control">
+
+
+      @if (searchTerm) {
+
+        <button
+          type="button"
+          class="clear-btn btn btn-sm"
+          (click)="searchTerm = ''"
+        >
+
+          <i class="bi bi-x"></i>
+
+        </button>
+
+      }
+
+    </div>
+
+
+    <div class="meeting-count">
+
+      <span>
+        Meetings
+      </span>
+
+      <strong>
+        {{ filteredMeetings.length }}
+      </strong>
+
+    </div>
+
+  </div>
+
+
+
+  <!-- =====================================================
+       ERROR
+  ====================================================== -->
+
+  @if (errorMessage) {
+
+    <div class="error-card alert border-0 shadow-sm rounded-3">
+
+      <div class="error-icon">
+
+        <i class="bi bi-exclamation-triangle"></i>
+
+      </div>
+
+      <div>
+
+        <strong>
+          Unable to load meetings
+        </strong>
+
+        <p>
+          {{ errorMessage }}
+        </p>
+
+      </div>
+
+      <button
+        type="button"
+        (click)="refresh()"
+       class="btn btn-sm">
+        Try Again
+      </button>
+
+    </div>
+
+  }
+
+
+
+  <!-- =====================================================
+       LOADING
+  ====================================================== -->
+
+  @if (loading) {
+
+    <div class="loading-card card border-0 shadow-sm rounded-3">
+
+      <div class="loader"></div>
+
+      <h3>
+        Loading committee meetings...
+      </h3>
+
+      <p>
+        Please wait.
+      </p>
+
+    </div>
+
+  }
+
+
+
+  <!-- =====================================================
+       EMPTY
+  ====================================================== -->
+
+  @if (
+    !loading &&
+    !errorMessage &&
+    filteredMeetings.length === 0
+  ) {
+
+    <div class="empty-card card border-0 shadow-sm rounded-3">
+
+      <div class="empty-icon">
+
+        <i class="bi bi-calendar-x"></i>
+
+      </div>
+
+      <h3>
+        No Committee Meetings Found
+      </h3>
+
+      <p>
+        The Admin has not created any committee meeting yet. Meetings created by the Admin will appear here.
+      </p>
+
+    </div>
+
+  }
+
+
+
+  <!-- =====================================================
+       MEETING LIST
+  ====================================================== -->
+
+  @if (
+    !loading &&
+    filteredMeetings.length > 0
+  ) {
+
+    <div class="meetings-grid">
+
+      @for (
+        meeting of filteredMeetings;
+        track meeting.meeting_id
+      ) {
+
+        <div class="meeting-card card border-0 shadow-sm rounded-3">
+
+
+          <div class="card-header">
+
+            <div class="meeting-icon">
+
+              <i class="bi bi-calendar-event"></i>
+
+            </div>
+
+
+            <div class="meeting-status">
+
+              <span
+                [ngClass]="getStatusClass(meeting)"
+              >
+
+                {{ getMeetingStatus(meeting) }}
+
+              </span>
+
+            </div>
+
+          </div>
+
+
+
+          <div class="meeting-content">
+
+            <span class="meeting-number">
+              {{ meeting.meeting_number }}
+            </span>
+
+            <h2>
+              {{ meeting.meeting_name }}
+            </h2>
+
+
+            <div class="meeting-details">
+
+              <div>
+
+                <i class="bi bi-calendar3"></i>
+
+                <span>
+                  {{ formatDate(meeting.meeting_date) }}
+                </span>
+
+              </div>
+
+
+              <div>
+
+                <i class="bi bi-file-earmark-text"></i>
+
+                <span>
+                  {{ meeting.enquiry_count || 0 }}
+                  Purchase Enquiries
+                </span>
+              </div>
+              <div>
+                <i class="bi bi-tools"></i>
+                <span>
+                  {{ meeting.work_enquiry_count || 0 }}
+                  Work Enquiries
+                </span>
+              </div>
+
+            </div>
+
+          </div>
+
+
+
+          <div class="card-footer">
+
+            <button
+              type="button"
+              class="view-btn btn btn-sm"
+              (click)="openMeeting(meeting)"
+            >
+
+              View Meeting
+
+              <i class="bi bi-arrow-right"></i>
+
+            </button>
+
+          </div>
+
+        </div>
+
+      }
+
+    </div>
+
+  }
+
+</div>

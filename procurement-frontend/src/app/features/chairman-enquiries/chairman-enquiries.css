@@ -1,0 +1,9 @@
+/* Chairman: purchase enquiries list. Layout, tables, badges and states come from the shared design system. */
+:host { display: block; }
+.toolbar > .refresh-btn { margin-left: auto; }
+.open-btn { --bs-btn-color: var(--brand-700); --bs-btn-border-color: var(--brand-200); --bs-btn-hover-bg: var(--brand-50); --bs-btn-hover-border-color: var(--brand-300); --bs-btn-hover-color: var(--brand-800); }
+
+@media (max-width: 575.98px) {
+  .toolbar .search-box { flex-basis: 100%; max-width: none; }
+  .toolbar > .refresh-btn { margin-left: 0; width: 100%; }
+}

@@ -1,0 +1,27 @@
+.auth-info-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding: 10px 12px;
+  border: 1px solid var(--info-border);
+  border-radius: var(--r-md);
+  background: var(--info-100);
+  color: var(--n-900);
+  font-size: var(--text-sm);
+}
+
+.auth-info-alert i {
+  margin-top: 2px;
+  color: var(--info-600);
+}
+
+.auth-aux-link {
+  color: var(--brand-700);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.auth-aux-link:hover {
+  text-decoration: underline;
+}

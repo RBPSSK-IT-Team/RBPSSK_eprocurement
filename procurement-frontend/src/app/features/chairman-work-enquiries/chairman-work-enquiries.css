@@ -1,0 +1,11 @@
+/* Chairman: work enquiries list. Inherits shared layout, tables, badges and states from global styles. */
+:host { display: block; }
+.toolbar > .refresh-btn { margin-left: auto; }
+.open-btn { --bs-btn-color: var(--brand-700); --bs-btn-border-color: var(--brand-200); --bs-btn-hover-bg: var(--brand-50); --bs-btn-hover-border-color: var(--brand-300); --bs-btn-hover-color: var(--brand-800); }
+.meeting-link-btn { padding: 0; border: 0; background: none; color: var(--brand-700); font-weight: 600; text-align: left; }
+.meeting-link-btn:hover { text-decoration: underline; }
+
+@media (max-width: 575.98px) {
+  .toolbar .search-box { flex-basis: 100%; max-width: none; }
+  .toolbar > .refresh-btn { margin-left: 0; width: 100%; }
+}

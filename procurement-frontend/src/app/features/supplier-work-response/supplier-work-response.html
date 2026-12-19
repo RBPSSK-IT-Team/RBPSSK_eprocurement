@@ -1,0 +1,376 @@
+<div class="page-container">
+
+  <!-- ====================================================== -->
+  <!-- LIST VIEW                                              -->
+  <!-- ====================================================== -->
+  @if (!details && !detailLoading) {
+
+    <div class="page-header">
+      <div class="header-content">
+        <div>
+          <h1>Work Quotations</h1>
+          <p>Work enquiries assigned to you. Submit one total amount for the complete work.</p>
+        </div>
+      </div>
+    </div>
+
+    @if (errorMessage) {
+      <div class="alert alert-danger">{{ errorMessage }}</div>
+    }
+
+    <div class="content-card card border-0 shadow-sm rounded-3">
+
+      <div class="toolbar d-flex flex-wrap gap-2">
+        <input
+          type="text"
+          class="form-control search-input"
+          placeholder="Search by enquiry number or division"
+          [(ngModel)]="searchTerm">
+        <span class="result-count">
+          {{ filteredEnquiries.length }} work enquir{{ filteredEnquiries.length === 1 ? 'y' : 'ies' }}
+        </span>
+      </div>
+
+      @if (loading) {
+        <div class="p-4 text-center text-muted">Loading work enquiries...</div>
+      } @else if (filteredEnquiries.length === 0) {
+        <div class="p-4 text-center text-muted">
+          No work enquiries have been assigned to you.
+        </div>
+      } @else {
+
+        <div class="table-responsive">
+          <table class="table align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Enquiry No.</th>
+                <th>Division</th>
+                <th>Enquiry Date</th>
+                <th>Respond By</th>
+                <th>Status</th>
+                <th>Rate Valid Until</th>
+                <th class="text-end">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of filteredEnquiries; track row.work_enquiry_id) {
+                <tr>
+                  <td><strong>{{ row.enquiry_number }}</strong></td>
+                  <td>{{ row.division }}</td>
+                  <td>{{ formatDate(row.enquiry_date) }}</td>
+                  <td>
+                    {{ formatDate(row.valid_up_to_text) }}
+                    @if (row.response_deadline_expired == 1 && row.response_status !== 'LOCKED') {
+                      <span class="badge badge-expired ms-1">Closed</span>
+                    }
+                  </td>
+                  <td>
+                    <span class="status-badge" [ngClass]="statusClass(row.response_status)">
+                      {{ statusLabel(row.response_status) }}
+                    </span>
+                  </td>
+                  <td>
+                    @if (row.rate_valid_until) {
+                      {{ formatDate(row.rate_valid_until) }}
+                      <span
+                        class="status-badge ms-1"
+                        [ngClass]="row.rate_validity_status === 'EXPIRED' ? 'badge-expired' : 'badge-valid'">
+                        {{ row.rate_validity_status === 'EXPIRED' ? 'Expired' : 'Valid' }}
+                      </span>
+                    } @else {
+                      -
+                    }
+                  </td>
+                  <td class="text-end">
+                    <button
+                      type="button"
+                      class="view-button btn btn-sm btn-outline-secondary"
+                      (click)="openEnquiry(row)">
+                      {{ row.response_status === 'LOCKED' ? 'View' : 'Open' }}
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  }
+
+  @if (detailLoading) {
+    <div class="p-4 text-center text-muted">Loading work enquiry...</div>
+  }
+
+  <!-- ====================================================== -->
+  <!-- DETAIL / QUOTATION VIEW                                -->
+  <!-- ====================================================== -->
+  @if (details) {
+
+    <div class="detail-header">
+      <button type="button" class="back-button btn btn-sm btn-outline-secondary" (click)="backToList()">
+        <i class="bi bi-arrow-left"></i> Back to Work Quotations
+      </button>
+
+      <div class="detail-title-row">
+        <div>
+          <h1>Work Enquiry {{ details.enquiry.enquiry_number }}</h1>
+          <p>{{ details.enquiry.division }} &middot; Enquiry date {{ formatDate(details.enquiry.enquiry_date) }}</p>
+        </div>
+        <span
+          class="status-badge status-lg"
+          [ngClass]="statusClass(details.response?.status || details.enquiry.response_status)">
+          {{ statusLabel(details.response?.status || details.enquiry.response_status) }}
+        </span>
+      </div>
+    </div>
+
+    <!-- response deadline (NOT the rate validity) -->
+    @if (!isLocked) {
+      @if (deadlineExpired) {
+        <div class="response-expired-banner">
+          <div class="expired-content">
+            <strong>Response period closed</strong>
+            <p>
+              Quotations for this work enquiry were accepted only until
+              {{ formatDate(details.enquiry.valid_up_to_text) }}.
+            </p>
+          </div>
+        </div>
+      } @else {
+        <div class="response-deadline-banner">
+          <div class="deadline-content">
+            <strong>Respond by {{ formatDate(details.enquiry.valid_up_to_text) }}</strong>
+            <p>
+              {{ details.enquiry.response_days_remaining }}
+              day{{ details.enquiry.response_days_remaining == 1 ? '' : 's' }} remaining to submit your quotation.
+              This is the enquiry response deadline, not your rate validity date.
+            </p>
+          </div>
+        </div>
+      }
+    }
+
+    <!-- scope of work -->
+    <div class="content-card card border-0 shadow-sm rounded-3 mb-3">
+      <div class="card-header bg-white">
+        <h2 class="h6 mb-0">Scope of Work</h2>
+      </div>
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead>
+            <tr>
+              <th class="serial-column">Sr.</th>
+              <th>Work Description</th>
+              <th class="unit-column">Unit</th>
+              <th class="qty-column text-end">Quantity</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of details.items; track item.work_item_id) {
+              <tr>
+                <td>{{ item.serial_number }}</td>
+                <td>{{ item.work_description }}</td>
+                <td>{{ item.unit || '-' }}</td>
+                <td class="text-end">{{ item.quantity ?? '-' }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="4" class="text-center text-muted">No scope lines recorded.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="px-3 py-2 text-muted small">
+        Work enquiries have no item-wise rates. Quote one total amount for the complete work below.
+      </div>
+    </div>
+
+    <!-- quotation -->
+    <div class="content-card response-card card border-0 shadow-sm rounded-3">
+
+      <div class="card-header bg-white response-card-header">
+        <h2 class="h6 mb-0">Your Quotation</h2>
+        @if (isLocked) {
+          <span class="locked-message">
+            <i class="bi bi-lock"></i> Submitted &amp; locked
+          </span>
+        }
+      </div>
+
+      <div class="card-body">
+
+        @if (isLocked) {
+
+          <!-- read-only after final submission -->
+          <div class="quote-summary">
+            <div>
+              <span class="label">Total Quoted Amount</span>
+              <strong class="amount">₹ {{ formatMoney(details.response?.totalAmount) }}</strong>
+            </div>
+            <div>
+              <span class="label">This Quoted Rate Is Valid Until</span>
+              <strong>
+                {{ formatDate(details.response?.rateValidUntil) }}
+                <span
+                  class="status-badge ms-1"
+                  [ngClass]="details.response?.rateValidityStatus === 'EXPIRED' ? 'badge-expired' : 'badge-valid'">
+                  {{ details.response?.rateValidityStatus === 'EXPIRED' ? 'Expired' : 'Valid' }}
+                </span>
+              </strong>
+            </div>
+            <div>
+              <span class="label">Submitted On</span>
+              <strong>{{ formatDate(details.response?.submittedAt) }}</strong>
+            </div>
+          </div>
+
+          @if (details.response?.remarks) {
+            <p class="mt-3 mb-0"><span class="label">Remarks:</span> {{ details.response?.remarks }}</p>
+          }
+
+        } @else {
+
+          <div class="row g-3">
+
+            <div class="col-md-6">
+              <label class="form-label" for="workTotalAmount">
+                Total Quoted Amount (₹) <span class="text-danger">*</span>
+              </label>
+              <div class="input-wrapper rate-input">
+                <span class="currency">₹</span>
+                <input
+                  id="workTotalAmount"
+                  type="number"
+                  class="form-control"
+                  min="0.01"
+                  step="0.01"
+                  inputmode="decimal"
+                  placeholder="0.00"
+                  [(ngModel)]="totalAmount"
+                  [disabled]="!canEdit || savingDraft || submitting">
+              </div>
+              <div class="form-text">One overall amount for the complete work.</div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label" for="workRateValidUntil">
+                This Quoted Rate Is Valid Until <span class="text-danger">*</span>
+              </label>
+              <input
+                id="workRateValidUntil"
+                type="date"
+                class="form-control"
+                [attr.min]="today"
+                [(ngModel)]="rateValidUntil"
+                [disabled]="!canEdit || savingDraft || submitting">
+              <div class="form-text">Cannot be earlier than today.</div>
+            </div>
+
+            <div class="col-12">
+              <label class="form-label" for="workRemarks">Remarks (optional)</label>
+              <textarea
+                id="workRemarks"
+                class="form-control"
+                rows="3"
+                maxlength="1000"
+                [(ngModel)]="remarks"
+                [disabled]="!canEdit || savingDraft || submitting"></textarea>
+            </div>
+          </div>
+
+          @if (formError) {
+            <div class="alert alert-danger mt-3 mb-0">{{ formError }}</div>
+          }
+        }
+      </div>
+
+      @if (!isLocked && canEdit) {
+        <div class="response-actions">
+          <div class="action-note">
+            <i class="bi bi-info-circle"></i>
+            Once submitted, the quotation is locked and cannot be changed.
+          </div>
+          <div class="action-buttons d-flex gap-2">
+            <button
+              type="button"
+              class="btn btn-outline-secondary"
+              [disabled]="savingDraft || submitting"
+              (click)="saveDraft()">
+              {{ savingDraft ? 'Saving...' : 'Save Draft' }}
+            </button>
+            <button
+              type="button"
+              class="btn btn-primary"
+              [disabled]="savingDraft || submitting"
+              (click)="openSubmitConfirmation()">
+              Submit Final Quotation
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- ====================================================== -->
+  <!-- PASSWORD MODAL                                         -->
+  <!-- ====================================================== -->
+  @if (showPasswordModal) {
+
+    <div class="modal-backdrop" (click)="closePasswordModal()">
+
+      <div
+        class="confirmation-modal password-modal"
+        (click)="$event.stopPropagation()">
+
+        <div class="password-modal-icon">
+          <i class="bi bi-shield-lock" aria-hidden="true"></i>
+        </div>
+
+        <h2>Enter Password</h2>
+
+        <p class="text-muted">
+          Confirm your password to submit the final quotation of
+          <strong>₹ {{ formatMoney(totalAmount) }}</strong>,
+          valid until <strong>{{ formatDate(rateValidUntil) }}</strong>.
+        </p>
+
+        <div class="password-field">
+          <input
+            type="password"
+            class="form-control"
+            placeholder="Enter Password"
+            autocomplete="current-password"
+            [(ngModel)]="submitPassword"
+            [disabled]="submitting"
+            (keyup.enter)="submitFinalQuotation()">
+        </div>
+
+        @if (submitPasswordError) {
+          <div class="password-error">
+            <span>{{ submitPasswordError }}</span>
+          </div>
+        }
+
+        <div class="modal-actions d-flex justify-content-end gap-2 mt-3">
+          <button
+            type="button"
+            class="btn btn-outline-secondary"
+            [disabled]="submitting"
+            (click)="closePasswordModal()">
+            Close
+          </button>
+          <button
+            type="button"
+            class="btn btn-primary"
+            [disabled]="submitting || !submitPassword.trim()"
+            (click)="submitFinalQuotation()">
+            {{ submitting ? 'Submitting...' : 'Submit' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+</div>

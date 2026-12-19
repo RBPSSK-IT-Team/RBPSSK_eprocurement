@@ -1,0 +1,15 @@
+:host { display: block; }
+
+.page-header .header-content { align-items: center; }
+.summary-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
+.summary-value { font-family: var(--font-display); }
+
+.content-card .loading-state { flex-direction: column; }
+.supplier-cell { display: flex; align-items: center; gap: 12px; }
+.date-time small { margin-top: 1px; }
+
+@media (max-width: 767.98px) {
+  .page-header .refresh-btn { width: 100%; }
+  .content-toolbar { padding: 14px 16px; }
+  .content-toolbar .search-box { max-width: none; flex-basis: 100%; }
+}

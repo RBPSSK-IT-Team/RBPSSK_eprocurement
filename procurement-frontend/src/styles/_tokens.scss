@@ -1,0 +1,169 @@
+/* ==========================================================================
+   DESIGN TOKENS  (light theme only)
+   Palette: Claret (wine-garnet) accent + Champagne gold secondary on warm
+   stone neutrals. Every colour used by a page comes from this file.
+   ========================================================================== */
+
+:root {
+  /* ---- Claret (primary accent) ---- */
+  --brand-950: #3b0764;
+  --brand-900: #581c87;
+  --brand-800: #6b21a8;
+  --brand-700: #7e22ce;
+  --brand-600: #9333ea;
+  --brand-500: #a855f7;
+  --brand-300: #d8b4fe;
+  --brand-200: #e9d5ff;
+  --brand-100: #f3e8ff;
+  --brand-50:  #faf5ff;
+
+  /* ---- Champagne (secondary accent) ---- */
+  --gold-700: #a16207;
+  --gold-600: #ca8a04;
+  --gold-500: #eab308;
+  --gold-400: #facc15;
+  --gold-200: #fde68a;
+  --gold-100: #fef3c7;
+  --gold-50:  #fffbeb;
+
+  /* ---- Warm stone neutrals ---- */
+  --n-0:   #ffffff;
+  --n-25:  #f9f9fb;
+  --n-50:  #f5f4f8;
+  --n-100: #edecf2;
+  --n-200: #e2e0ea;
+  --n-300: #cdcad8;
+  --n-400: #9d98ab;
+  --n-500: #6a6578;
+  --n-600: #4e4a5c;
+  --n-700: #37333f;
+  --n-800: #24212b;
+  --n-900: #15131a;
+
+  /* ---- Semantic (status only, never a theme colour) ---- */
+  --success-600: #15803d;
+  --success-100: #dcfce7;
+  --success-border: #a7e3bd;
+  --warning-600: #b45309;
+  --warning-100: #fef3c7;
+  --warning-border: #fcd68a;
+  --danger-600:  #e11d48;
+  --danger-100:  #ffe4ea;
+  --danger-border: #fbb6c4;
+  --info-600:    #0369a1;
+  --info-100:    #e0f2fe;
+  --info-border: #b6e0f8;
+
+  /* ---- Roles ---- */
+  --color-bg:            var(--n-25);
+  --color-surface:       var(--n-0);
+  --color-surface-2:     var(--n-25);
+  --color-border:        var(--n-200);
+  --color-border-strong: var(--n-300);
+  --color-text:          var(--n-900);
+  --color-text-2:        var(--n-600);
+  --color-text-3:        var(--n-500);
+  --color-primary:       var(--brand-700);
+  --color-primary-hover: var(--brand-800);
+  --color-primary-soft:  var(--brand-50);
+  --color-primary-line:  var(--brand-100);
+  --color-accent:        var(--gold-500);
+  --color-accent-soft:   var(--gold-50);
+
+  /* ---- Typography ---- */
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari", "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-sans);
+  --font-mono: var(--font-sans);
+
+  --text-xs:   12px;
+  --text-sm:   13px;
+  --text-base: 14px;
+  --text-md:   15px;
+  --text-lg:   17px;
+  --text-xl:   19px;
+  --text-2xl:  24px;
+
+  /* ---- Spacing (4px base) ---- */
+  --sp-1: 4px;  --sp-2: 8px;  --sp-3: 12px; --sp-4: 16px;
+  --sp-5: 20px; --sp-6: 24px; --sp-8: 32px; --sp-10: 40px; --sp-12: 48px;
+
+  /* ---- Radius ---- */
+  --r-xs: 5px;
+  --r-sm: 7px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --r-xl: 18px;
+  --r-pill: 999px;
+
+  /* ---- Elevation ---- */
+  --ring: 0 0 0 1px var(--color-border);
+  --shadow-card:  0 0 0 1px var(--color-border), 0 1px 2px rgba(21, 19, 26, .04), 0 10px 24px -14px rgba(76, 29, 149, .16);
+  --shadow-pop:   0 0 0 1px var(--color-border), 0 16px 36px -12px rgba(76, 29, 149, .28);
+  --shadow-modal: 0 30px 80px -14px rgba(59, 7, 100, .38), 0 0 0 1px rgba(21, 19, 26, .06);
+  --focus-ring:   0 0 0 3px rgba(126, 34, 206, .18);
+  --btn-primary-bg: linear-gradient(135deg, #9333ea 0%, #7e22ce 60%, #6b21a8 100%);
+  --grad-brand: linear-gradient(135deg, #a855f7 0%, #7e22ce 100%);
+  --glow: 0 6px 16px -6px rgba(126, 34, 206, .55);
+
+  /* ---- Motion ---- */
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --dur-fast: 120ms;
+  --dur: 180ms;
+
+  /* ---- Layout ---- */
+  --sidebar-w: 292px;
+  --sidebar-w-collapsed: 100px;
+  --topbar-h: 56px;
+  --page-max: 1480px;
+  --touch: 44px;
+  --control-h: 34px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+
+  /* ---- Bootstrap theming hooks ---- */
+  --bs-body-font-family: var(--font-sans);
+  --bs-body-font-size: var(--text-base);
+  --bs-body-color: var(--color-text);
+  --bs-body-bg: var(--color-bg);
+  --bs-border-color: var(--color-border);
+  --bs-border-radius: var(--r-sm);
+  --bs-border-radius-sm: var(--r-xs);
+  --bs-border-radius-lg: var(--r-lg);
+  --bs-border-radius-xl: var(--r-xl);
+  --bs-box-shadow-sm: var(--shadow-card);
+  --bs-secondary-color: var(--color-text-2);
+  --bs-primary: var(--brand-700);
+  --bs-primary-rgb: 126, 34, 206;
+  --bs-link-color: var(--brand-700);
+  --bs-link-hover-color: var(--brand-800);
+  --bs-emphasis-color: var(--color-text);
+  --bs-focus-ring-color: rgba(126, 34, 206, .18);
+}
+
+/* Phones: touch-sized controls; inputs set to 16px elsewhere to stop iOS zoom. */
+@media (max-width: 767.98px) {
+  :root { --control-h: 44px; --topbar-h: 56px; }
+}
+
+/* ---- Legacy aliases ---- */
+:root {
+  --brand: var(--brand-700);      --brand-2: var(--brand-800);
+  --brand-soft: var(--brand-50);  --brand-wash: var(--n-25);
+  --ink: var(--n-900);           --ink-2: var(--n-600);
+  --muted: var(--n-500);         --paper: var(--n-0);
+  --canvas: var(--n-25);         --card: var(--n-0);
+  --line: var(--n-200);          --line-2: var(--n-200);   --line-soft: var(--n-100);
+  --success: var(--success-600); --success-soft: var(--success-100);
+  --warning: var(--warning-600); --warning-soft: var(--warning-100);
+  --danger: var(--danger-600);   --danger-soft: var(--danger-100);
+  --accent: var(--brand-700);    --accent-dark: var(--brand-800);
+  --accent-border: var(--brand-200); --accent-soft: var(--brand-50);
+  --soft: var(--n-50);           --surface: var(--n-0);    --surface-soft: var(--n-25);
+  --page-bg: var(--n-25);
+  --primary: var(--brand-700);   --primary-hover: var(--brand-800); --primary-soft: var(--brand-50);
+  --text: var(--n-900);          --text-primary: var(--n-900);
+  --text-secondary: var(--n-600); --text-muted: var(--n-500);
+  --white: #fff;                 --border: var(--n-200);   --border-light: var(--n-100);
+  --radius-sm: var(--r-sm);      --radius-md: var(--r-md); --radius-lg: var(--r-lg); --radius-xl: var(--r-xl);
+  --shadow-sm: var(--shadow-card); --shadow-md: var(--shadow-pop); --shadow-lg: var(--shadow-modal);
+}

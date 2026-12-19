@@ -1,0 +1,1152 @@
+<div class="supplier-response-page">
+
+  <!-- =====================================================
+       REUSABLE: ITEM-WISE DISCOUNT ENTRY
+       Shown in the Final Rate column (Rate-wise) or the
+       Final Amount column (Item Amount-wise), and in the
+       mobile cards.
+  ====================================================== -->
+  <ng-template #itemDiscount let-row>
+    <div class="discount-cell">
+
+      <div class="unit-toggle" role="group" aria-label="Discount type">
+        <button
+          type="button"
+          [class.active]="row.discountMode === 'FIXED'"
+          [attr.aria-pressed]="row.discountMode === 'FIXED'"
+          [disabled]="row.saving || !decrypted"
+          (click)="setRowDiscountMode(row, 'FIXED')"
+          title="Discount in rupees">
+          ₹
+        </button>
+
+        <button
+          type="button"
+          [class.active]="row.discountMode === 'PERCENTAGE'"
+          [attr.aria-pressed]="row.discountMode === 'PERCENTAGE'"
+          [disabled]="row.saving || !decrypted"
+          (click)="setRowDiscountMode(row, 'PERCENTAGE')"
+          title="Discount in percentage">
+          %
+        </button>
+      </div>
+
+      <input
+        type="number"
+        min="0"
+        step="0.01"
+        class="discount-input form-control"
+        [ngModel]="row.discountInput"
+        (ngModelChange)="onDiscountInput(row, $event)"
+        [disabled]="row.saving || !decrypted"
+        [placeholder]="decrypted ? '0' : 'Locked'"
+        [attr.aria-label]="'Discount for ' + row.item.item_name"
+      />
+
+    </div>
+
+    @if (row.finalRate !== null && row.finalRate !== undefined) {
+      <small class="discount-hint">
+        @if (discountLevel === 'RATE_WISE') {
+          Final rate <strong>₹ {{ formatNumber(row.finalRate) }}</strong>
+        } @else {
+          Final amount <strong>₹ {{ formatNumber(row.finalAmount) }}</strong>
+          · rate ₹ {{ formatNumber(row.finalRate) }}
+        }
+      </small>
+    }
+  </ng-template>
+
+
+  <!-- =====================================================
+       PAGE HEADER
+  ====================================================== -->
+  <div class="page-header d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+
+    <div class="header-left d-flex align-items-center gap-3">
+
+      <button
+        type="button"
+        class="back-button btn btn-sm"
+        (click)="goBack()">
+        <span class="back-icon">←</span>
+        <span>Back</span>
+      </button>
+
+      <div class="header-icon">₹</div>
+
+      <div class="header-text">
+        <span class="eyebrow">PURCHASE COMMITTEE</span>
+
+        <h1>Supplier Response</h1>
+
+        <p>
+          Review supplier quotation and enter the final negotiated rate.
+        </p>
+      </div>
+
+    </div>
+
+    <button
+      type="button"
+      class="refresh-button btn btn-sm"
+      (click)="refresh()"
+      [disabled]="loading || finalRatesLoading">
+      <span class="refresh-icon">↻</span>
+      Refresh
+    </button>
+
+  </div>
+
+
+  <!-- =====================================================
+       ERROR
+  ====================================================== -->
+  @if (errorMessage) {
+
+    <div class="alert alert-error">
+
+      <div class="alert-icon">!</div>
+
+      <div class="alert-content">
+        <strong>Unable to load data</strong>
+        <span>{{ errorMessage }}</span>
+      </div>
+
+      <button
+        type="button"
+        class="alert-close btn btn-sm"
+        (click)="errorMessage = ''">
+        ×
+      </button>
+
+    </div>
+
+  }
+
+
+  <!-- =====================================================
+       LOADING
+  ====================================================== -->
+  @if (loading) {
+
+    <div class="content-card loading-card card border-0 shadow-sm rounded-3">
+
+      <div class="loading-state">
+        <div class="loading-spinner"></div>
+
+        <h3>Loading supplier response...</h3>
+
+        <p>
+          Please wait while supplier quotation details are being loaded.
+        </p>
+      </div>
+
+    </div>
+
+  }
+
+  @else if (enquiry) {
+
+    <!-- ===================================================
+         ENQUIRY HEADER
+    ==================================================== -->
+    <div class="enquiry-header-card">
+
+      <div class="enquiry-title">
+
+        <div class="document-icon">PDF</div>
+
+        <div>
+          <span class="eyebrow">PURCHASE ENQUIRY</span>
+
+          <h2>{{ enquiry.enquiry_number }}</h2>
+
+          <p>{{ enquiry.division || 'Division not specified' }}</p>
+        </div>
+
+      </div>
+
+      <div class="enquiry-status">
+
+        <span class="status-label">Response Status</span>
+
+        <span
+          class="status-badge"
+          [class.status-submitted]="enquiry.response_status === 'SUBMITTED'"
+          [class.status-locked]="enquiry.response_status === 'LOCKED'"
+          [class.status-pending]="
+            enquiry.response_status !== 'SUBMITTED' &&
+            enquiry.response_status !== 'LOCKED'
+          ">
+          {{ enquiry.response_status || 'PENDING' }}
+        </span>
+
+      </div>
+
+    </div>
+
+
+    <!-- ===================================================
+         SUMMARY CARDS
+    ==================================================== -->
+    <div class="summary-grid">
+
+      <div class="summary-card card border-0 shadow-sm rounded-3">
+        <div class="summary-icon orange">#</div>
+        <div class="summary-content">
+          <span>Enquiry Number</span>
+          <strong>{{ enquiry.enquiry_number }}</strong>
+        </div>
+      </div>
+
+      <div class="summary-card card border-0 shadow-sm rounded-3">
+        <div class="summary-icon gray">◷</div>
+        <div class="summary-content">
+          <span>Enquiry Date</span>
+          <strong>{{ formatDate(enquiry.enquiry_date) }}</strong>
+        </div>
+      </div>
+
+      <div class="summary-card card border-0 shadow-sm rounded-3">
+        <div class="summary-icon gray">⌛</div>
+        <div class="summary-content">
+          <span>Valid Up To</span>
+          <strong>{{ formatDate(enquiry.valid_up_to) }}</strong>
+        </div>
+      </div>
+
+      <div class="summary-card card border-0 shadow-sm rounded-3">
+        <div class="summary-icon orange">₹</div>
+        <div class="summary-content">
+          <span>Supplier</span>
+          <strong>{{ enquiry.supplier_name }}</strong>
+          <small>{{ enquiry.supplier_code }}</small>
+        </div>
+      </div>
+
+    </div>
+
+
+    <!-- ===================================================
+         SUPPLIER INFORMATION
+    ==================================================== -->
+    <div class="content-card supplier-info-card card border-0 shadow-sm rounded-3">
+
+      <div class="card-header">
+
+        <div>
+          <span class="section-eyebrow">SUPPLIER INFORMATION</span>
+
+          <h2>{{ enquiry.supplier_name }}</h2>
+
+          <p>Supplier quotation received for this purchase enquiry.</p>
+        </div>
+
+      </div>
+
+      <div class="supplier-info-grid">
+
+        <div class="info-item">
+          <span>Supplier Code</span>
+          <strong>{{ enquiry.supplier_code || '-' }}</strong>
+        </div>
+
+        <div class="info-item">
+          <span>Enquiry Number</span>
+          <strong>{{ enquiry.enquiry_number }}</strong>
+        </div>
+
+        <div class="info-item">
+          <span>Shared At</span>
+          <strong>{{ formatDateTime(enquiry.shared_at) }}</strong>
+        </div>
+
+        <div class="info-item">
+          <span>Submitted At</span>
+          <strong>{{ formatDateTime(enquiry.submitted_at) }}</strong>
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- ===================================================
+         SUPPLIER RESPONSE SECURITY
+    ==================================================== -->
+    <div
+      class="decrypt-card"
+      [class.decrypted]="decrypted">
+
+      @if (!decrypted) {
+
+        <button
+          type="button"
+          class="decrypt-button btn btn-sm"
+          (click)="decryptSupplierResponse()"
+          [disabled]="decrypting || loading">
+
+          @if (decrypting) {
+
+            <span class="button-spinner"></span>
+            Decrypting...
+
+          } @else {
+
+            <span>🔓</span>
+            Decrypt Response
+
+          }
+
+        </button>
+
+      } @else {
+
+        <span class="decrypted-badge">✓ Decrypted</span>
+
+      }
+
+    </div>
+
+
+    <!-- ===================================================
+         FINAL RATES ERROR
+    ==================================================== -->
+    @if (finalRatesError) {
+
+      <div class="alert alert-warning">
+
+        <div class="alert-icon">!</div>
+
+        <div class="alert-content">
+          <strong>Final rates</strong>
+          <span>{{ finalRatesError }}</span>
+        </div>
+
+      </div>
+
+    }
+
+
+    <!-- ===================================================
+         FINAL RATES LOADING
+    ==================================================== -->
+    @if (finalRatesLoading) {
+
+      <div class="content-card card border-0 shadow-sm rounded-3">
+
+        <div class="inline-loading">
+          <div class="small-spinner"></div>
+          <span>Loading existing final rates...</span>
+        </div>
+
+      </div>
+
+    }
+
+
+    <!-- ===================================================
+         NEGOTIATION TABLE
+    ==================================================== -->
+    @else {
+
+      <div class="content-card negotiation-card card border-0 shadow-sm rounded-3">
+
+        <div class="card-header negotiation-header">
+
+          <div>
+            <span class="section-eyebrow">RATE NEGOTIATION</span>
+
+            <h2>Supplier Quotation &amp; Final Rate</h2>
+
+            <p>Compare the supplier quotation with the final negotiated rate.</p>
+          </div>
+
+          <div class="calculation-chip">
+            <span>Final Amount</span>
+            <strong>Final Rate × Supplier Quantity</strong>
+          </div>
+
+        </div>
+
+
+        <!-- DISCOUNT LEVEL -->
+        <div class="discount-bar">
+
+          <div class="discount-bar-copy">
+            <strong>Discount</strong>
+            <span>
+              {{ discountLevelHelp }}
+              @if (levelLocked) {
+                <em>Locked, because a rate or discount is already saved.</em>
+              }
+            </span>
+          </div>
+
+          <div class="discount-bar-field">
+            <label for="discountLevel">Discount level</label>
+
+            <select
+              id="discountLevel"
+              class="form-select"
+              [ngModel]="discountLevel"
+              (ngModelChange)="onDiscountLevelChange($event)"
+              [disabled]="levelLocked || discountLoading">
+              <option value="TOTAL_AMOUNT_WISE">Total amount-wise</option>
+              <option value="RATE_WISE">Rate-wise (per item)</option>
+              <option value="ITEM_AMOUNT_WISE">Item amount-wise (per item)</option>
+            </select>
+          </div>
+
+        </div>
+
+
+        <!-- DESKTOP TABLE -->
+        <div class="table-wrapper table-responsive">
+
+          <table class="negotiation-table table align-middle">
+
+            <thead>
+
+              <tr>
+                <th class="serial-column">#</th>
+
+                <th>ITEM</th>
+
+                <th class="code-column">CODE</th>
+
+                <th class="number-column">SUPPLIER QTY</th>
+
+                <th class="number-column">SUPPLIER RATE</th>
+
+                <th class="number-column">SUPPLIER AMOUNT</th>
+
+                <th
+                  class="final-rate-column"
+                  [class.discount-column]="discountLevel === 'RATE_WISE'">
+                  FINAL RATE
+                </th>
+
+                <th class="number-column">FINAL QTY</th>
+
+                <th
+                  class="number-column"
+                  [class.discount-column]="discountLevel === 'ITEM_AMOUNT_WISE'">
+                  FINAL AMOUNT
+                </th>
+
+                <th class="number-column">DIFFERENCE</th>
+
+                <th class="action-column">ACTION</th>
+              </tr>
+
+            </thead>
+
+            <tbody>
+
+              @for (row of rows; track row.item.enquiry_item_id) {
+
+                <tr>
+
+                  <!-- SERIAL -->
+                  <td>
+                    <div class="serial-badge">{{ row.item.serial_number }}</div>
+                  </td>
+
+                  <!-- ITEM -->
+                  <td>
+                    <div class="item-cell">
+                      <strong>{{ row.item.item_name }}</strong>
+                      <span>{{ row.item.unit || 'Unit not specified' }}</span>
+                    </div>
+                  </td>
+
+                  <!-- CODE -->
+                  <td>
+                    <span class="item-code">{{ row.item.item_code || '—' }}</span>
+                  </td>
+
+                  <!-- SUPPLIER QUANTITY -->
+                  <td class="number-cell">
+                    @if (decrypted) {
+                      <strong class="supplier-value">
+                        {{ formatNumber(row.supplierQuantity) }}
+                      </strong>
+                    } @else {
+                      <span class="encrypted-value">🔒 Encrypted</span>
+                    }
+                  </td>
+
+                  <!-- SUPPLIER RATE -->
+                  <td class="number-cell">
+                    @if (decrypted && row.supplierRate !== null) {
+                      <span class="currency-value">
+                        ₹ {{ formatNumber(row.supplierRate) }}
+                      </span>
+                    } @else if (!decrypted) {
+                      <span class="encrypted-value">🔒 Encrypted</span>
+                    } @else {
+                      <span class="muted-value">—</span>
+                    }
+                  </td>
+
+                  <!-- SUPPLIER AMOUNT -->
+                  <td class="number-cell">
+                    @if (decrypted) {
+                      <strong class="amount-value">
+                        ₹ {{ formatNumber(row.supplierAmount) }}
+                      </strong>
+                    } @else {
+                      <span class="encrypted-value">🔒 Encrypted</span>
+                    }
+                  </td>
+
+                  <!-- FINAL RATE -->
+                  <td
+                    class="final-rate-cell"
+                    [class.discount-column]="discountLevel === 'RATE_WISE'">
+
+                    @if (discountLevel === 'RATE_WISE' && !row.finalRateId) {
+
+                      <ng-container
+                        *ngTemplateOutlet="itemDiscount; context: { $implicit: row }">
+                      </ng-container>
+
+                    } @else if (discountLevel === 'ITEM_AMOUNT_WISE' && !row.finalRateId) {
+
+                      <div class="readonly-quantity">
+                        <strong>
+                          @if (row.finalRate !== null) {
+                            ₹ {{ formatNumber(row.finalRate) }}
+                          } @else {
+                            —
+                          }
+                        </strong>
+                        <small>Auto</small>
+                      </div>
+
+                    } @else {
+
+                      <div class="rate-input-wrapper">
+
+                        <span class="rate-prefix">₹</span>
+
+                        <input
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          [(ngModel)]="row.finalRate"
+                          (input)="onFinalRateChange(row)"
+                          [disabled]="row.saving || !!row.finalRateId || discountLevel === 'TOTAL_AMOUNT_WISE'"
+                          placeholder="0.00"
+                          class="final-rate-input form-control"
+                        />
+
+                      </div>
+
+                    }
+
+                  </td>
+
+                  <!-- FINAL QUANTITY -->
+                  <td class="number-cell">
+                    <div class="readonly-quantity">
+                      <strong>{{ formatNumber(row.supplierQuantity) }}</strong>
+                      <small>Auto</small>
+                    </div>
+                  </td>
+
+                  <!-- FINAL AMOUNT -->
+                  <td
+                    class="number-cell"
+                    [class.discount-column]="discountLevel === 'ITEM_AMOUNT_WISE'">
+
+                    @if (discountLevel === 'ITEM_AMOUNT_WISE' && !row.finalRateId) {
+
+                      <ng-container
+                        *ngTemplateOutlet="itemDiscount; context: { $implicit: row }">
+                      </ng-container>
+
+                    } @else {
+
+                      <strong class="final-amount-value">
+                        ₹ {{ formatNumber(row.finalAmount) }}
+                      </strong>
+
+                    }
+
+                  </td>
+
+                  <!-- DIFFERENCE -->
+                  <td class="number-cell">
+                    <span
+                      class="difference-value"
+                      [ngClass]="getDifferenceClass(row.differenceAmount)">
+                      ₹ {{ formatNumber(row.differenceAmount) }}
+                    </span>
+                  </td>
+
+                  <!-- ACTION -->
+                  <td class="action-column">
+
+                    <button
+                      type="button"
+                      class="save-button btn btn-sm"
+                      (click)="saveFinalRate(row)"
+                      [disabled]="
+                        row.saving ||
+                        !!row.finalRateId ||
+                        row.finalRate === null ||
+                        row.finalRate === undefined
+                      ">
+
+                      @if (row.saving) {
+
+                        <span class="button-spinner"></span>
+                        Saving...
+
+                      } @else if (row.finalRateId) {
+
+                        ✓ Saved &amp; Locked
+
+                      } @else {
+
+                        Save Rate
+
+                      }
+
+                    </button>
+
+                    @if (row.error) {
+                      <span class="row-error">{{ row.error }}</span>
+                    }
+
+                  </td>
+
+                </tr>
+
+              }
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+
+        <!-- MOBILE CARDS -->
+        <div class="mobile-rate-list">
+
+          @for (row of rows; track row.item.enquiry_item_id) {
+
+            <div class="mobile-rate-card">
+
+              <!-- CARD HEADER -->
+              <div class="mobile-rate-header">
+
+                <div class="mobile-item-number">
+
+                  <span class="serial-badge">{{ row.item.serial_number }}</span>
+
+                  <div>
+                    <strong>{{ row.item.item_name }}</strong>
+                    <span>{{ row.item.item_code || 'No item code' }}</span>
+                  </div>
+
+                </div>
+
+                @if (row.item.unit) {
+                  <span class="unit-badge">{{ row.item.unit }}</span>
+                }
+
+              </div>
+
+              <!-- SUPPLIER VALUES -->
+              <div class="mobile-section">
+
+                <div class="mobile-section-title">Supplier Quotation</div>
+
+                <div class="mobile-value-grid">
+
+                  <div class="mobile-value">
+                    <span>Supplier Qty</span>
+
+                    @if (decrypted) {
+                      <strong>{{ formatNumber(row.supplierQuantity) }}</strong>
+                    } @else {
+                      <strong class="encrypted-mobile-value">🔒 Encrypted</strong>
+                    }
+                  </div>
+
+                  <div class="mobile-value">
+                    <span>Supplier Rate</span>
+
+                    @if (decrypted && row.supplierRate !== null) {
+                      <strong>₹ {{ formatNumber(row.supplierRate) }}</strong>
+                    } @else if (!decrypted) {
+                      <strong class="encrypted-mobile-value">🔒 Encrypted</strong>
+                    } @else {
+                      <strong>—</strong>
+                    }
+                  </div>
+
+                  <div class="mobile-value full">
+                    <span>Supplier Amount</span>
+
+                    @if (decrypted) {
+                      <strong>₹ {{ formatNumber(row.supplierAmount) }}</strong>
+                    } @else {
+                      <strong class="encrypted-mobile-value">🔒 Encrypted</strong>
+                    }
+                  </div>
+
+                </div>
+
+              </div>
+
+              <!-- FINAL VALUES -->
+              <div class="mobile-section final-section">
+
+                <div class="mobile-section-title">Final Negotiation</div>
+
+                <div class="mobile-field">
+
+                  @if (itemWiseDiscountActive && !row.finalRateId) {
+
+                    <label>
+                      {{
+                        discountLevel === 'RATE_WISE'
+                          ? 'Discount on Rate'
+                          : 'Discount on Amount'
+                      }}
+                    </label>
+
+                    <ng-container
+                      *ngTemplateOutlet="itemDiscount; context: { $implicit: row }">
+                    </ng-container>
+
+                  } @else {
+
+                    <label>Final Rate</label>
+
+                    <div class="mobile-rate-input">
+
+                      <span>₹</span>
+
+                      <input
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        [(ngModel)]="row.finalRate"
+                        (input)="onFinalRateChange(row)"
+                        [disabled]="row.saving || !!row.finalRateId || !itemWiseDiscountActive || discountLevel === 'TOTAL_AMOUNT_WISE'"
+                        [readonly]="!itemWiseDiscountActive"
+                        placeholder="Supplier rate (automatic)"
+                        class="form-control"
+                      />
+
+                    </div>
+
+                  }
+
+                </div>
+
+                <!-- FINAL QUANTITY READ ONLY -->
+                <div class="mobile-field readonly">
+
+                  <label>Final Quantity</label>
+
+                  <div class="readonly-mobile-value">
+                    <strong>{{ formatNumber(row.supplierQuantity) }}</strong>
+                    <span>Auto from supplier</span>
+                  </div>
+
+                </div>
+
+                <div class="mobile-result-grid">
+
+                  <div class="mobile-result">
+                    <span>Final Rate</span>
+                    <strong>
+                      @if (row.finalRate !== null && row.finalRate !== undefined) {
+                        ₹ {{ formatNumber(row.finalRate) }}
+                      } @else {
+                        —
+                      }
+                    </strong>
+                  </div>
+
+                  <div class="mobile-result">
+                    <span>Final Amount</span>
+                    <strong>₹ {{ formatNumber(row.finalAmount) }}</strong>
+                  </div>
+
+                  <div class="mobile-result full">
+                    <span>Difference</span>
+                    <strong [ngClass]="getDifferenceClass(row.differenceAmount)">
+                      ₹ {{ formatNumber(row.differenceAmount) }}
+                    </strong>
+                  </div>
+
+                </div>
+
+                @if (row.error) {
+                  <div class="mobile-row-error">{{ row.error }}</div>
+                }
+
+                <button
+                  type="button"
+                  class="mobile-save-button btn btn-sm"
+                  (click)="saveFinalRate(row)"
+                  [disabled]="
+                    row.saving ||
+                    !!row.finalRateId ||
+                    row.finalRate === null ||
+                    row.finalRate === undefined
+                  ">
+
+                  @if (row.saving) {
+
+                    <span class="button-spinner"></span>
+                    Saving...
+
+                  } @else if (row.finalRateId) {
+
+                    ✓ Saved &amp; Locked
+
+                  } @else {
+
+                    Save Final Rate
+
+                  }
+
+                </button>
+
+              </div>
+
+            </div>
+
+          }
+
+        </div>
+
+
+        <!-- TOTAL ROW -->
+        @if (rows.length) {
+
+          <div class="settlement-panel">
+
+            <div class="settlement-grid">
+
+              <div class="settlement-item">
+                <span>
+                  {{ itemWiseDiscountActive ? 'Supplier Total' : 'Final Items Total' }}
+                </span>
+                <strong>₹ {{ formatNumber(getGrossTotal()) }}</strong>
+              </div>
+
+              @if (!itemWiseDiscountActive) {
+
+                <div class="settlement-item settlement-editor">
+
+                  <span>Discount on Total</span>
+
+                  <div class="discount-cell">
+
+                    <div class="unit-toggle" role="group" aria-label="Total discount type">
+                      <button
+                        type="button"
+                        [class.active]="discountType === 'FIXED'"
+                        [attr.aria-pressed]="discountType === 'FIXED'"
+                        [disabled]="discountSaving || !!savedDiscount"
+                        (click)="setTotalDiscountType('FIXED')"
+                        title="Discount in rupees">
+                        ₹
+                      </button>
+
+                      <button
+                        type="button"
+                        [class.active]="discountType === 'PERCENTAGE'"
+                        [attr.aria-pressed]="discountType === 'PERCENTAGE'"
+                        [disabled]="discountSaving || !!savedDiscount"
+                        (click)="setTotalDiscountType('PERCENTAGE')"
+                        title="Discount in percentage">
+                        %
+                      </button>
+                    </div>
+
+                    <input
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      class="discount-input form-control"
+                      [(ngModel)]="discountValue"
+                      [disabled]="discountLoading || discountSaving || !!savedDiscount"
+                      placeholder="0"
+                      aria-label="Discount on total"
+                    />
+
+                    <button
+                      type="button"
+                      class="btn-discount-save btn btn-sm"
+                      (click)="saveSupplierDiscount()"
+                      [disabled]="discountLoading || discountSaving || !!savedDiscount">
+                      {{ savedDiscount ? 'Discount Saved & Locked' : (discountSaving ? 'Saving...' : 'Save Discount') }}
+                    </button>
+
+                  </div>
+
+                </div>
+
+              }
+
+              <div class="settlement-item">
+                <span>
+                  {{ itemWiseDiscountActive ? 'Item Discounts' : 'Discount' }}
+                </span>
+                <strong class="settlement-discount">
+                  − ₹ {{ formatNumber(getTotalDiscountAmount()) }}
+                </strong>
+              </div>
+
+              <div class="settlement-item settlement-net">
+                <span>Net Total</span>
+                <strong>₹ {{ formatNumber(getNetTotal()) }}</strong>
+              </div>
+
+            </div>
+
+            @if (discountError) {
+              <div class="discount-message discount-error">{{ discountError }}</div>
+            }
+
+            @if (discountSuccess) {
+              <div class="discount-message discount-success">{{ discountSuccess }}</div>
+            }
+
+          </div>
+
+        }
+
+      </div>
+
+
+      <!-- ===================================================
+           SUPPLIER-LEVEL COMMERCIAL TERMS & CONDITIONS
+      ==================================================== -->
+      @if (rows.length) {
+
+        <div class="content-card commercial-terms-card card border-0 shadow-sm rounded-3">
+
+          <div class="card-header commercial-terms-header">
+
+            <div class="commercial-terms-title">
+
+              <span class="section-eyebrow">COMMERCIAL TERMS</span>
+
+              <h2>Terms &amp; Conditions</h2>
+
+              <p>
+                These terms apply to the complete quotation of
+                <strong>{{ enquiry.supplier_name }}</strong>,
+                not to individual items.
+              </p>
+
+            </div>
+
+            <div class="commercial-terms-supplier">
+              <span>Supplier</span>
+              <strong>{{ enquiry.supplier_name }}</strong>
+              <small>{{ enquiry.supplier_code || '—' }}</small>
+            </div>
+
+          </div>
+
+          @if (termsError) {
+
+            <div class="terms-alert terms-alert-error">
+
+              <span>!</span>
+
+              <div>{{ termsError }}</div>
+
+              <button
+                type="button"
+                class="btn btn-sm"
+                (click)="termsError = ''">
+                ×
+              </button>
+
+            </div>
+
+          }
+
+          @if (termsSuccess) {
+
+            <div class="terms-alert terms-alert-success">
+              <span>✓</span>
+              <div>{{ termsSuccess }}</div>
+            </div>
+
+          }
+
+          <div class="commercial-terms-body">
+
+            @if (termsLoading) {
+
+              <div class="terms-loading">
+                <span class="small-spinner"></span>
+                Loading supplier terms...
+              </div>
+
+            } @else {
+
+              <div class="commercial-terms-table-wrapper">
+
+                <table class="commercial-terms-table">
+
+                  <thead>
+                    <tr>
+                      <th class="terms-number-column">#</th>
+                      <th class="terms-name-column">TERMS</th>
+                      <th>SUPPLIER'S TERMS</th>
+                      <th class="terms-action-column">ACTION</th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+
+                    @for (term of supplierTerms; track $index; let i = $index) {
+
+                      <tr>
+
+                        <td class="terms-number-cell">{{ i + 1 }}</td>
+
+                        <td>
+                          <input
+                            type="text"
+                            class="form-control terms-name-input"
+                            [(ngModel)]="term.term"
+                            [readonly]="i < 5"
+                            [placeholder]="i < 5 ? 'Term' : 'Enter term name'"
+                          />
+                        </td>
+
+                        <td>
+                          <input
+                            type="text"
+                            class="form-control terms-value-input"
+                            [(ngModel)]="term.value"
+                            [placeholder]="i < 5 ? 'Enter supplier term' : 'Enter condition'"
+                          />
+                        </td>
+
+                        <td class="terms-action-cell">
+
+                          @if (i >= 5) {
+
+                            <button
+                              type="button"
+                              class="remove-term-button btn btn-sm"
+                              (click)="removeSupplierTerm(i)"
+                              [disabled]="termsSaving"
+                              title="Remove term">
+                              ×
+                            </button>
+
+                          } @else {
+
+                            <span class="standard-term-badge">Standard</span>
+
+                          }
+
+                        </td>
+
+                      </tr>
+
+                    }
+
+                  </tbody>
+
+                </table>
+
+              </div>
+
+              <div class="commercial-terms-footer">
+
+                <button
+                  type="button"
+                  class="add-term-button btn btn-sm"
+                  (click)="addSupplierTerm()"
+                  [disabled]="termsSaving">
+                  <span>+</span>
+                  Add Term
+                </button>
+
+                <div class="commercial-terms-save-area">
+
+                  <span class="terms-save-note">
+                    Supplier-level terms are saved once for this enquiry.
+                  </span>
+
+                  <button
+                    type="button"
+                    class="save-terms-button btn btn-sm"
+                    (click)="saveSupplierTerms()"
+                    [disabled]="termsSaving || termsLoading">
+
+                    @if (termsSaving) {
+
+                      <span class="button-spinner"></span>
+                      Saving...
+
+                    } @else {
+
+                      <span>✓</span>
+
+                      {{
+                        supplierTermsId
+                          ? 'Update Terms & Conditions'
+                          : 'Save Terms & Conditions'
+                      }}
+
+                    }
+
+                  </button>
+
+                </div>
+
+              </div>
+
+            }
+
+          </div>
+
+        </div>
+
+      }
+
+
+      <!-- ===================================================
+           EMPTY STATE
+      ==================================================== -->
+      @if (!rows.length) {
+
+        <div class="empty-state">
+
+          <div class="empty-icon">📄</div>
+
+          <h3>No quotation items found</h3>
+
+          <p>Supplier response items are not available for this enquiry.</p>
+
+        </div>
+
+      }
+
+    }
+
+  }
+
+</div>

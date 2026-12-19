@@ -1,0 +1,28 @@
+:host { display: block; }
+
+.detail-header { margin-bottom: 20px; }
+.detail-header .back-button { margin-bottom: 14px; }
+.detail-title-row { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px 20px; }
+.detail-title-row h1 { font-size: clamp(1.4rem, 1.1rem + 1vw, 1.9rem); font-weight: 600; margin: 0; overflow-wrap: anywhere; }
+.detail-title-row p { margin-top: 6px; color: var(--n-600); }
+
+.summary-strip { display: flex; flex-wrap: wrap; gap: 12px 40px; margin-bottom: 16px; padding: 14px 18px; background: #fff; border-radius: 12px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08); }
+.summary-strip .label { display: block; color: #5b6573; font-size: 0.8125rem; }
+.summary-strip strong { font-size: 1.25rem; }
+
+.serial-column { width: 64px; }
+.unit-column { width: 110px; }
+.qty-column { width: 120px; }
+
+.quote-table { min-width: 980px; }
+.quote-table .discount-cell { min-width: 330px; }
+.type-select { width: 150px; }
+.value-input { width: 100px; text-align: right; }
+.net-cell { font-weight: 700; }
+.lowest-row > td { background: #f3eefe; }
+.remarks-row > td { border-top: 0; }
+
+.status-badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
+.badge-valid { background: #e3f6ec; color: #067647; }
+.badge-expired { background: #fdecea; color: #b42318; }
+.badge-pending { background: #eef0f3; color: #3a4350; }

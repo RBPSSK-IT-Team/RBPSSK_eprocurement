@@ -1,0 +1,217 @@
+<div class="chairman-page">
+
+  <!-- Header -->
+  <div class="page-header d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+    <div class="header-content">
+      <div class="title-section">
+        <div class="title-icon">
+          <i class="bi bi-tools"></i>
+        </div>
+        <div>
+          <h1>Work Enquiries</h1>
+          <p>
+            Review work enquiries assigned to committee meetings and supplier quotations
+          </p>
+        </div>
+      </div>
+
+      <div class="header-count">
+        <span>{{ workEnquiries.length }}</span>
+        <small>Work Enquiries</small>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <div class="search-box">
+      <i class="bi bi-search"></i>
+      <input
+        type="text"
+        [(ngModel)]="searchTerm"
+        placeholder="Search work enquiry number, meeting, division or status"
+        class="form-control">
+
+      @if (searchTerm) {
+        <button
+          type="button"
+          class="clear-btn btn btn-sm"
+          (click)="searchTerm = ''"
+        >
+          <i class="bi bi-x"></i>
+        </button>
+      }
+    </div>
+
+    <button
+      type="button"
+      class="refresh-btn btn btn-sm"
+      (click)="loadWorkEnquiries()"
+      [disabled]="loading"
+    >
+      <i
+        class="bi"
+        [class.bi-arrow-clockwise]="!loading"
+        [class.bi-arrow-repeat]="loading"
+      ></i>
+      Refresh
+    </button>
+  </div>
+
+  <!-- Loading -->
+  @if (loading) {
+    <div class="state-card">
+      <div class="loader"></div>
+      <h3>Loading work enquiries...</h3>
+      <p>
+        Please wait while committee meeting work enquiries are loaded.
+      </p>
+    </div>
+  }
+
+  <!-- Error -->
+  @if (!loading && errorMessage) {
+    <div class="state-card error-card alert border-0 shadow-sm rounded-3">
+      <div class="state-icon">
+        <i class="bi bi-exclamation-triangle"></i>
+      </div>
+      <h3>Unable to load work enquiries</h3>
+      <p>{{ errorMessage }}</p>
+      <button
+        type="button"
+        class="retry-btn btn btn-sm"
+        (click)="retry()"
+      >
+        <i class="bi bi-arrow-clockwise"></i>
+        Try Again
+      </button>
+    </div>
+  }
+
+  <!-- Empty -->
+  @if (!loading && !errorMessage && filteredWorkEnquiries.length === 0) {
+    <div class="state-card">
+      <div class="state-icon empty-icon">
+        <i class="bi bi-inbox"></i>
+      </div>
+      <h3>No work enquiries found</h3>
+      <p>
+        @if (searchTerm) {
+          No work enquiries match your search filter.
+        } @else {
+          Work enquiries added to a committee meeting by the Admin will appear here.
+        }
+      </p>
+    </div>
+  }
+
+  <!-- Table View -->
+  @if (!loading && !errorMessage && filteredWorkEnquiries.length > 0) {
+    <div class="table-card card border-0 shadow-sm rounded-3 overflow-hidden d-none d-md-block">
+      <div class="table-wrapper table-responsive">
+        <table class="enquiries-table table align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Work Enquiry</th>
+              <th>Committee Meeting</th>
+              <th>Division</th>
+              <th>Enquiry Date</th>
+              <th>Valid Up To</th>
+              <th>Responses</th>
+              <th>Status</th>
+              <th class="text-end">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of filteredWorkEnquiries; track item.work_enquiry_id + '_' + item.meeting_id) {
+              <tr>
+                <td>
+                  <div class="enquiry-cell">
+                    <strong>{{ item.enquiry_number }}</strong>
+                    @if (item.pdf_file_name) {
+                      <span class="small text-muted">{{ item.pdf_file_name }}</span>
+                    }
+                  </div>
+                </td>
+                <td>
+                  <button
+                    type="button"
+                    class="meeting-link-btn"
+                    (click)="openMeeting(item.meeting_id)"
+                  >
+                    {{ item.meeting_number }}
+                  </button>
+                  <div class="small text-muted">{{ item.meeting_name }}</div>
+                </td>
+                <td>{{ item.division || '-' }}</td>
+                <td>{{ formatDate(item.enquiry_date) }}</td>
+                <td>{{ formatDate(item.valid_up_to) }}</td>
+                <td>
+                  <span class="fw-semibold">{{ item.submitted_suppliers || 0 }}</span>
+                  <span class="text-muted"> / {{ item.total_suppliers || 0 }} suppliers</span>
+                </td>
+                <td>
+                  <span class="status-badge" [ngClass]="getStatusClass(item.status)">
+                    {{ item.status }}
+                  </span>
+                </td>
+                <td class="text-end">
+                  <button
+                    type="button"
+                    class="open-btn btn btn-sm btn-outline-primary"
+                    (click)="openWorkResponses(item)"
+                  >
+                    View Quotations
+                    <i class="bi bi-arrow-right ms-1"></i>
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Mobile Cards -->
+    <div class="mobile-cards d-block d-md-none">
+      @for (item of filteredWorkEnquiries; track item.work_enquiry_id + '_' + item.meeting_id) {
+        <div class="mobile-card card border-0 shadow-sm rounded-3 mb-2 p-3">
+          <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+            <div>
+              <strong class="d-block">{{ item.enquiry_number }}</strong>
+              @if (item.pdf_file_name) {
+                <span class="small text-muted">{{ item.pdf_file_name }}</span>
+              }
+            </div>
+            <span class="status-badge" [ngClass]="getStatusClass(item.status)">
+              {{ item.status }}
+            </span>
+          </div>
+
+          <div class="small mb-2">
+            <span class="text-muted">Meeting: </span>
+            <button type="button" class="meeting-link-btn" (click)="openMeeting(item.meeting_id)">
+              {{ item.meeting_number }}
+            </button>
+            <span class="text-muted"> ({{ item.meeting_name }})</span>
+          </div>
+
+          <div class="small mb-3 text-muted">
+            Division: <strong class="text-dark">{{ item.division || '-' }}</strong> &bull;
+            Responses: <strong class="text-dark">{{ item.submitted_suppliers || 0 }} / {{ item.total_suppliers || 0 }}</strong>
+          </div>
+
+          <button
+            type="button"
+            class="open-btn btn btn-sm btn-outline-primary w-100"
+            (click)="openWorkResponses(item)"
+          >
+            View Quotations
+            <i class="bi bi-arrow-right ms-1"></i>
+          </button>
+        </div>
+      }
+    </div>
+  }
+
+</div>

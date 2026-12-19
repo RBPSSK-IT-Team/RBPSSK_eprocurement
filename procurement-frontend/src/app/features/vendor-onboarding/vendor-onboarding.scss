@@ -1,0 +1,160 @@
+:host { display: block; }
+
+.vo-backdrop { background: rgba(21, 19, 26, 0.5); backdrop-filter: blur(2px); }
+
+/* ---- Queue KPI Cards ---- */
+.vo-kpi-card {
+  border: 1px solid var(--color-border);
+  border-radius: var(--r-lg);
+  background: var(--color-surface);
+  padding: 16px 18px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+}
+.vo-kpi-card:hover { border-color: var(--brand-300); transform: translateY(-2px); }
+.vo-kpi-icon {
+  width: 44px; height: 44px; border-radius: var(--r-md); display: grid; place-items: center;
+  font-size: 19px; flex: 0 0 auto; background: var(--brand-50); color: var(--brand-700);
+}
+.vo-kpi-icon.pending { background: var(--info-100); color: var(--info-600); }
+.vo-kpi-icon.approved { background: var(--success-100); color: var(--success-600); }
+.vo-kpi-icon.warning { background: var(--warning-100); color: var(--warning-600); }
+.vo-kpi-val { font-size: 1.45rem; font-weight: 700; color: var(--n-900); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.vo-kpi-label { font-size: 13.5px; color: var(--n-600); margin-top: 3px; font-weight: 500; }
+
+/* ---- Avatars & Pills ---- */
+.vo-avatar {
+  width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; flex: 0 0 auto;
+  font-weight: 700; font-size: 17px; background: var(--grad-brand); color: #fff; box-shadow: var(--glow);
+}
+.vo-avatar.sm { width: 38px; height: 38px; border-radius: 10px; font-size: 13px; box-shadow: none; }
+
+.status-pill, .vo-code-pill, .vo-source-pill {
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px 13px; border-radius: 999px;
+  font-size: 13px; font-weight: 600; border: 1px solid var(--color-border); background: var(--n-50); color: var(--n-700);
+}
+.status-pill[data-status='APPROVED'] { background: var(--success-100); border-color: var(--success-border); color: var(--success-600); }
+.status-pill[data-status='PENDING_APPROVAL'] { background: var(--info-100); border-color: var(--info-border); color: var(--info-600); }
+.status-pill[data-status='REJECTED'] { background: var(--danger-100); border-color: var(--danger-border); color: var(--danger-600); }
+.status-pill[data-status='REOPENED'] { background: var(--warning-100); border-color: var(--warning-border); color: var(--warning-600); }
+.vo-code-pill { background: var(--brand-50); border-color: var(--brand-200); color: var(--brand-800); font-variant-numeric: tabular-nums; }
+
+/* ---- Review Banner & Quick Jump Bar ---- */
+.vo-hero {
+  background: var(--n-0);
+  border: 1px solid var(--color-border);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+}
+.vo-hero-top {
+  padding: 22px 24px;
+  background: linear-gradient(125deg, var(--brand-50) 0%, #ffffff 60%);
+  border-bottom: 1px solid var(--n-100);
+}
+.vo-review-title { margin: 4px 0 6px; font-size: 1.5rem; font-weight: 700; color: var(--n-900); letter-spacing: -0.015em; }
+.vo-hero-meta { display: flex; flex-wrap: wrap; gap: 10px 20px; font-size: 14.5px; color: var(--n-700); }
+
+.vo-jump-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 12px 24px; background: var(--n-25);
+}
+.vo-jump-btn {
+  padding: 7px 14px; border-radius: var(--r-pill); border: 1px solid var(--n-200);
+  background: #fff; color: var(--n-800); font-size: 13.5px; font-weight: 600;
+  transition: all var(--dur-fast) var(--ease);
+}
+.vo-jump-btn:hover { border-color: var(--brand-400); color: var(--brand-800); background: var(--brand-50); }
+
+/* ---- Spacious Readable Cards ---- */
+.vo-card {
+  background: var(--n-0); border: 1px solid var(--color-border); border-radius: var(--r-lg); padding: 22px 24px;
+}
+.vo-card-title {
+  display: flex; align-items: center; gap: 10px; margin: 0 0 16px; padding-bottom: 12px;
+  border-bottom: 1px solid var(--n-100); font-size: 16px; font-weight: 650; color: var(--n-900);
+}
+.vo-card-title i {
+  width: 32px; height: 32px; border-radius: var(--r-sm); display: grid; place-items: center;
+  background: var(--brand-50); color: var(--brand-700); font-size: 16px;
+}
+.vo-rows { display: grid; gap: 0; }
+.vo-row {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 18px;
+  padding: 11px 0; border-bottom: 1px solid var(--n-100); font-size: 15px; line-height: 1.5;
+}
+.vo-row:last-child { border-bottom: 0; padding-bottom: 2px; }
+.vo-row-k { color: var(--n-600); font-weight: 500; flex: 0 0 auto; }
+.vo-row-v { color: var(--n-900); font-weight: 600; text-align: right; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.vo-encrypted-tag {
+  display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: var(--r-pill);
+  background: var(--n-100); color: var(--n-700); font-size: 11px; font-weight: 600; margin-left: 4px;
+}
+
+.vo-addr-box {
+  padding: 14px 16px; border-radius: var(--r-md); background: var(--n-25); border: 1px solid var(--n-200);
+  font-size: 15px; line-height: 1.6; color: var(--n-800);
+}
+
+/* ---- Document Cards ---- */
+.vo-doc-card {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 16px 18px;
+  border-radius: var(--r-md); border: 1px solid var(--n-200); background: var(--n-25);
+}
+.vo-doc-icon {
+  width: 44px; height: 44px; border-radius: var(--r-md); display: grid; place-items: center; flex: 0 0 auto;
+  font-size: 20px; background: var(--danger-100); color: var(--danger-600);
+}
+.vo-doc-icon.img { background: var(--info-100); color: var(--info-600); }
+
+/* ---- Spacious Decision Panel ---- */
+.vo-decision-card {
+  border: 1px solid var(--brand-200); border-radius: var(--r-lg);
+  background: linear-gradient(180deg, var(--brand-50) 0%, #ffffff 78px);
+  padding: 22px 24px;
+}
+.vo-decision-card .form-label, .vo-modal .form-label { font-size: 14px; font-weight: 600; color: var(--n-800); margin-bottom: 6px; }
+.vo-decision-card .form-control, .vo-modal .form-control { font-size: 15px; min-height: 42px; padding: 8px 12px; }
+.vo-decision-card textarea.form-control { min-height: 76px; }
+
+.vo-mode-switch {
+  display: inline-flex; gap: 6px; padding: 4px; border-radius: var(--r-md); background: var(--n-100);
+}
+.vo-mode-btn {
+  padding: 7px 16px; border-radius: var(--r-sm); border: 0; background: transparent;
+  font-size: 14px; font-weight: 600; color: var(--n-700);
+}
+.vo-mode-btn.active-approve { background: var(--success-600); color: #fff; }
+.vo-mode-btn.active-reject { background: var(--danger-600); color: #fff; }
+
+.vo-chip-btn {
+  padding: 5px 11px; border-radius: var(--r-pill); border: 1px solid var(--n-300);
+  background: #fff; color: var(--n-700); font-size: 12.5px; font-weight: 500;
+}
+.vo-chip-btn:hover { border-color: var(--danger-600); color: var(--danger-600); background: var(--danger-100); }
+
+/* ---- Checklist & Timeline ---- */
+.vo-check-pill {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: var(--r-pill);
+  font-size: 13px; font-weight: 600; border: 1px solid var(--n-200); background: #fff; color: var(--n-600);
+}
+.vo-check-pill.ok { background: var(--success-100); border-color: var(--success-border); color: var(--success-600); }
+
+.vo-timeline { display: grid; gap: 10px; }
+.vo-timeline-item {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px;
+  padding: 13px 16px; border-radius: var(--r-md); border: 1px solid var(--n-200); background: var(--n-25);
+  font-size: 14px;
+}
+
+.vo-credential-box { padding: 16px 18px; border-radius: var(--r-md); background: var(--success-100); border: 1px solid var(--success-border); }
+.vo-cred-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px dashed rgba(21, 128, 61, 0.22); }
+.vo-cred-row:last-of-type { border-bottom: 0; }
+.vo-cred-code { padding: 2px 8px; border-radius: var(--r-xs); background: #fff; border: 1px solid var(--success-border); font-weight: 600; }
+
+@media (max-width: 575.98px) {
+  .vo-row { flex-direction: column; gap: 3px; }
+  .vo-row-v { text-align: left; }
+}

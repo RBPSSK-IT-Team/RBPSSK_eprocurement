@@ -1,0 +1,572 @@
+<div class="supplier-responses-page">
+
+  <!-- =====================================================
+       PAGE HEADER
+  ====================================================== -->
+
+  <div class="page-header d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+
+    <div class="header-content">
+
+      <div class="title-section">
+
+        <div class="title-icon"><i class="bi bi-file-earmark-text" aria-hidden="true"></i></div>
+
+        <div>
+          <h1>Supplier Responses</h1>
+
+          <p>
+            View supplier quotation response status and submission details
+          </p>
+        </div>
+
+      </div>
+
+
+      <button
+        type="button"
+        class="refresh-btn btn btn-sm"
+        (click)="refresh()"
+        [disabled]="loading"
+      >
+
+        <i class="bi bi-arrow-clockwise refresh-icon" aria-hidden="true"></i>
+
+        <span>
+          {{ loading ? 'Refreshing...' : 'Refresh' }}
+        </span>
+
+      </button>
+
+    </div>
+
+  </div>
+
+
+  <!-- =====================================================
+       ERROR MESSAGE
+  ====================================================== -->
+
+  @if (errorMessage) {
+
+    <div class="alert alert-error">
+
+      <span class="alert-icon"><i class="bi bi-exclamation-lg" aria-hidden="true"></i></span>
+
+      <span>
+        {{ errorMessage }}
+      </span>
+
+      <button
+        type="button"
+        class="alert-close btn btn-sm"
+        (click)="errorMessage = ''"
+      ><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+
+    </div>
+
+  }
+
+
+  <!-- =====================================================
+       SUCCESS MESSAGE
+  ====================================================== -->
+
+  @if (successMessage) {
+
+    <div class="alert alert-success">
+
+      <span class="alert-icon"><i class="bi bi-check-lg" aria-hidden="true"></i></span>
+
+      <span>
+        {{ successMessage }}
+      </span>
+
+      <button
+        type="button"
+        class="alert-close btn btn-sm"
+        (click)="successMessage = ''"
+      ><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+
+    </div>
+
+  }
+
+
+  <!-- =====================================================
+       SUMMARY CARDS
+  ====================================================== -->
+
+  <div class="summary-grid">
+
+    <!-- Total -->
+    <div class="summary-card card border-0 shadow-sm rounded-3">
+
+      <div class="summary-icon total-icon"><i class="bi bi-list-ul" aria-hidden="true"></i></div>
+
+      <div class="summary-content">
+
+        <span class="summary-label">
+          Total Responses
+        </span>
+
+        <strong class="summary-value">
+          {{ totalResponses }}
+        </strong>
+
+      </div>
+
+    </div>
+
+
+    <!-- Submitted -->
+    <div class="summary-card card border-0 shadow-sm rounded-3">
+
+      <div class="summary-icon submitted-icon"><i class="bi bi-check2-circle" aria-hidden="true"></i></div>
+
+      <div class="summary-content">
+
+        <span class="summary-label">
+          Submitted
+        </span>
+
+        <strong class="summary-value">
+          {{ submittedResponses }}
+        </strong>
+
+      </div>
+
+    </div>
+
+
+    <!-- Pending -->
+    <div class="summary-card card border-0 shadow-sm rounded-3">
+
+      <div class="summary-icon pending-icon"><i class="bi bi-clock" aria-hidden="true"></i></div>
+
+      <div class="summary-content">
+
+        <span class="summary-label">
+          Pending / Draft
+        </span>
+
+        <strong class="summary-value">
+          {{ pendingResponses }}
+        </strong>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- =====================================================
+       MAIN CONTENT CARD
+  ====================================================== -->
+
+  <div class="content-card card border-0 shadow-sm rounded-3">
+
+
+    <!-- ===================================================
+         TOOLBAR
+    ==================================================== -->
+
+    <div class="content-toolbar">
+
+      <div class="toolbar-title">
+
+        <h2>
+          Supplier Quotations
+        </h2>
+
+        <span class="record-count">
+          {{ filteredResponses.length }} records
+        </span>
+
+      </div>
+
+
+      <div class="search-box">
+
+        <i class="bi bi-search search-icon" aria-hidden="true"></i>
+
+        <input
+          type="text"
+          [(ngModel)]="searchTerm"
+          placeholder="Search enquiry, supplier, division..."
+          aria-label="Search supplier responses"
+         class="form-control">
+
+        @if (searchTerm) {
+
+          <button
+            type="button"
+            class="clear-search btn btn-sm"
+            (click)="searchTerm = ''"
+            aria-label="Clear search"
+          ><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+
+        }
+
+      </div>
+
+    </div>
+
+
+    <!-- ===================================================
+         LOADING STATE
+    ==================================================== -->
+
+    @if (loading) {
+
+      <div class="loading-state">
+
+        <div class="loading-spinner"></div>
+
+        <h3>
+          Loading supplier responses...
+        </h3>
+
+        <p>
+          Please wait while the latest response data is loaded.
+        </p>
+
+      </div>
+
+    }
+
+
+    <!-- ===================================================
+         EMPTY STATE
+    ==================================================== -->
+
+    @if (!loading && filteredResponses.length === 0) {
+
+      <div class="empty-state">
+
+        <div class="empty-icon">
+          <i class="bi bi-inbox" aria-hidden="true"></i>
+        </div>
+
+        @if (searchTerm) {
+
+          <h3>
+            No matching responses
+          </h3>
+
+          <p>
+            No supplier response matches
+            "{{ searchTerm }}".
+          </p>
+
+          <button
+            type="button"
+            class="secondary-btn btn btn-sm"
+            (click)="searchTerm = ''"
+          >
+            Clear Search
+          </button>
+
+        } @else {
+
+          <h3>
+            No Supplier Responses
+          </h3>
+
+          <p>
+            Supplier responses will appear here
+            once suppliers submit their quotations.
+          </p>
+
+        }
+
+      </div>
+
+    }
+
+
+    <!-- ===================================================
+         DESKTOP TABLE
+    ==================================================== -->
+
+    @if (!loading && filteredResponses.length > 0) {
+
+      <div class="table-wrapper table-responsive">
+
+        <table class="table-stack responses-table table align-middle">
+
+          <thead>
+
+            <tr>
+
+              <th>
+                #
+              </th>
+
+              <th>
+                Enquiry
+              </th>
+
+              <th>
+                Division
+              </th>
+
+              <th>
+                Supplier
+              </th>
+
+              <th>
+                Enquiry Date
+              </th>
+
+              <th>
+                Valid Up To
+              </th>
+
+              <th>
+                Shared At
+              </th>
+
+              <th>
+                Response Status
+              </th>
+
+              <th>
+                Submitted At
+              </th>
+
+            </tr>
+
+          </thead>
+
+
+          <tbody>
+
+            @for (
+              response of filteredResponses;
+              track trackByResponse($index, response)
+            ) {
+
+              <tr>
+
+                <!-- Serial Number -->
+                <td data-label="#" data-stack="hide">
+
+                  <span class="row-number">
+                    {{ $index + 1 }}
+                  </span>
+
+                </td>
+
+
+                <!-- Enquiry -->
+                <td data-label="Enquiry" data-stack="title">
+
+                  <div class="enquiry-cell">
+
+                    <strong>
+                      {{ response.enquiry_number }}
+                    </strong>
+
+                    @if (response.pdf_file_name) {
+
+                      <span class="secondary-text">
+                        {{ response.pdf_file_name }}
+                      </span>
+
+                    }
+
+                  </div>
+
+                </td>
+
+
+                <!-- Division -->
+                <td data-label="Division">
+
+                  <span class="division-text">
+                    {{ response.division }}
+                  </span>
+
+                </td>
+
+
+                <!-- Supplier -->
+                <td data-label="Supplier">
+
+                  <div class="supplier-cell">
+
+                    <div class="supplier-avatar">
+                   {{ response.supplier_name ? response.supplier_name.charAt(0).toUpperCase() : 'S' }}
+                    </div>
+
+                    <div class="supplier-info">
+
+                      <strong>
+                        {{ response.supplier_name }}
+                      </strong>
+
+                      <span>
+                        {{ response.supplier_code }}
+                      </span>
+
+                    </div>
+
+                  </div>
+
+                </td>
+
+
+                <!-- Enquiry Date -->
+                <td data-label="Enquiry Date">
+
+                  <span class="date-text">
+
+                    {{
+                      response.enquiry_date
+                        | date:'dd MMM yyyy'
+                    }}
+
+                  </span>
+
+                </td>
+
+
+                <!-- Valid Up To -->
+                <td data-label="Valid Up To">
+
+                  <span class="date-text">
+
+                    {{
+                      response.valid_up_to
+                        | date:'dd MMM yyyy'
+                    }}
+
+                  </span>
+
+                </td>
+
+
+                <!-- Shared At -->
+                <td data-label="Shared At">
+
+                  @if (response.shared_at) {
+
+                    <div class="date-time">
+
+                      <span>
+                        {{
+                          response.shared_at
+                            | date:'dd MMM yyyy'
+                        }}
+                      </span>
+
+                      <small>
+                        {{
+                          response.shared_at
+                            | date:'hh:mm a'
+                        }}
+                      </small>
+
+                    </div>
+
+                  } @else {
+
+                    <span class="muted">
+                      —
+                    </span>
+
+                  }
+
+                </td>
+
+
+                <!-- Response Status -->
+                <td data-label="Response Status">
+
+                  <span
+                    class="status-badge"
+                    [ngClass]="
+                      getStatusClass(
+                        response.response_status_detail
+                        || response.response_status
+                      )
+                    "
+                  >
+
+                    <span class="status-dot"></span>
+
+                    {{
+                      response.response_status_detail
+                      || response.response_status
+                      || 'PENDING'
+                    }}
+
+                  </span>
+
+                </td>
+
+
+                <!-- Submitted At -->
+                <td data-label="Submitted At">
+
+                  @if (
+                    response.response_submitted_at
+                    || response.submitted_at
+                  ) {
+
+                    <div class="date-time">
+
+                      <span>
+
+                        {{
+                          (
+                            response.response_submitted_at
+                            || response.submitted_at
+                          )
+                          | date:'dd MMM yyyy'
+                        }}
+
+                      </span>
+
+                      <small>
+
+                        {{
+                          (
+                            response.response_submitted_at
+                            || response.submitted_at
+                          )
+                          | date:'hh:mm a'
+                        }}
+
+                      </small>
+
+                    </div>
+
+                  } @else {
+
+                    <span class="muted">
+                      Not submitted
+                    </span>
+
+                  }
+
+                </td>
+
+              </tr>
+
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+
+    }
+
+  </div>
+
+</div>

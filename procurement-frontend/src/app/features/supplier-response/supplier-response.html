@@ -1,0 +1,1394 @@
+<div class="supplier-response-page">
+
+  <div class="page-header d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+
+    <div class="header-content">
+
+      <div class="header-icon"><i class="bi bi-currency-rupee" aria-hidden="true"></i></div>
+                           
+      <div class="header-text">
+
+        <h1>Supplier Responses</h1>
+
+        <p>
+          Review assigned purchase enquiries and submit your quotation.
+        </p>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+
+
+  @if (successMessage) {
+
+    <div class="alert alert-success">
+
+      <div class="alert-icon"><i class="bi bi-check-lg" aria-hidden="true"></i></div>
+
+      <div class="alert-content">
+        {{ successMessage }}
+      </div>
+
+      <button
+        type="button"
+        class="alert-close btn btn-sm"
+        (click)="clearMessages()"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+
+    </div>
+
+  }
+
+
+  @if (errorMessage) {
+
+    <div class="alert alert-error">
+
+      <div class="alert-icon"><i class="bi bi-exclamation-lg" aria-hidden="true"></i></div>
+
+      <div class="alert-content">
+        {{ errorMessage }}
+      </div>
+
+      <button
+        type="button"
+        class="alert-close btn btn-sm"
+        (click)="clearMessages()"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+
+    </div>
+
+  }
+
+
+  @if (viewMode === 'list') {
+
+    <div class="content-card card border-0 shadow-sm rounded-3">
+
+      <!-- LIST HEADER -->
+
+      <div class="card-header">
+
+        <div>
+
+          <h2>Assigned Purchase Enquiries</h2>
+
+          <p>
+            Purchase enquiries shared with your supplier account.
+          </p>
+
+        </div>
+
+
+        <button
+          type="button"
+          class="refresh-button btn btn-sm"
+          (click)="loadMyEnquiries()"
+          [disabled]="loadingEnquiries">
+
+          <i class="bi bi-arrow-clockwise refresh-icon" aria-hidden="true"></i>
+
+          Refresh
+
+        </button>
+
+      </div>
+
+
+      <!-- SEARCH -->
+
+ <div class="toolbar">
+
+  <div class="search-box">
+    <i class="bi bi-search search-icon" aria-hidden="true"></i>
+
+    <input
+      type="text"
+      [(ngModel)]="searchTerm"
+      placeholder="Search enquiry number, division or status..."
+     class="form-control">
+
+    @if (searchTerm) {
+      <button
+        type="button"
+        class="clear-search btn btn-sm"
+        (click)="searchTerm = ''"
+      ><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+    }
+  </div>
+
+  <div class="toolbar-right">
+
+    @if (filteredEnquiries.length) {
+
+      @if (
+        filteredEnquiries[0].response_deadline_expired === true ||
+        filteredEnquiries[0].response_deadline_expired === 1
+      ) {
+
+        <div class="remaining-days expired">
+          <span class="remaining-icon"><i class="bi bi-lock-fill" aria-hidden="true"></i></span>
+          <strong>Response Expired</strong>
+        </div>
+
+      } @else if (
+        filteredEnquiries[0].response_days_remaining !== undefined
+      ) {
+
+        <div class="remaining-days">
+          <span class="remaining-icon"><i class="bi bi-clock" aria-hidden="true"></i></span>
+
+          <strong>
+            {{ filteredEnquiries[0].response_days_remaining }}
+            {{
+              filteredEnquiries[0].response_days_remaining === 1
+                ? 'Day'
+                : 'Days'
+            }}
+            Left
+          </strong>
+        </div>
+
+      }
+
+      <div class="result-count">
+        {{ filteredEnquiries.length }}
+        <span>
+          {{
+            filteredEnquiries.length === 1
+              ? 'Enquiry'
+              : 'Enquiries'
+          }}
+        </span>
+      </div>
+
+    }
+
+  </div>
+
+</div>
+
+
+      <!-- LOADING -->
+
+      @if (loadingEnquiries) {
+
+        <div class="loading-state">
+
+          <div class="loading-spinner"></div>
+
+          <h3>Loading enquiries...</h3>
+
+          <p>
+            Please wait while we fetch your assigned purchase enquiries.
+          </p>
+
+        </div>
+
+      }
+
+
+      <!-- EMPTY -->
+
+      @else if (!filteredEnquiries.length) {
+
+        <div class="empty-state">
+
+          <div class="empty-icon">
+            <i class="bi bi-file-earmark-text" aria-hidden="true"></i>
+          </div>
+
+          <h3>No purchase enquiries found</h3>
+
+          <p>
+            There are currently no purchase enquiries assigned to your supplier account.
+          </p>
+
+          @if (searchTerm) {
+
+            <button
+              type="button"
+              class="secondary-button btn btn-sm"
+              (click)="searchTerm = ''">
+
+              Clear Search
+
+            </button>
+
+          }
+
+        </div>
+
+      }
+
+
+      <!-- DESKTOP TABLE -->
+
+      @else {
+
+        <div class="table-wrapper table-responsive">
+
+          <table class="enquiry-table table align-middle">
+
+            <thead>
+
+              <tr>
+
+                <th>Enquiry</th>
+
+                <th>Division</th>
+
+                <th>Enquiry Date</th>
+
+                <th>Valid Up To</th>
+
+                <th>Response</th>
+
+                <th class="action-column">
+                  Action
+                </th>
+
+              </tr>
+
+            </thead>
+
+
+            <tbody>
+
+              @for (
+                enquiry of filteredEnquiries;
+                track trackByEnquiryId($index, enquiry)
+              ) {
+
+                <tr>
+
+                  <!-- ENQUIRY -->
+
+                  <td>
+
+                    <div class="enquiry-cell">
+
+                      <div class="document-icon"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i></div>
+
+                      <div>
+
+                        <strong>
+                          {{ enquiry.enquiry_number }}
+                        </strong>
+
+                        <span>
+                          {{ enquiry.pdf_file_name || 'Purchase Enquiry' }}
+                        </span>
+
+                      </div>
+
+                    </div>
+
+                  </td>
+
+
+                  <!-- DIVISION -->
+
+                  <td>
+
+                    <span class="division-text">
+                      {{ enquiry.division }}
+                    </span>
+
+                  </td>
+
+
+                  <!-- DATE -->
+
+                  <td>
+
+                    <span class="date-text">
+                      {{ enquiry.enquiry_date | date:'dd MMM yyyy' }}
+                    </span>
+
+                  </td>
+
+
+                  <!-- VALIDITY -->
+
+                  <td>
+
+                    <span class="date-text">
+                      {{ enquiry.valid_up_to | date:'dd MMM yyyy' }}
+                    </span>
+
+                    @if (
+                      enquiry.response_deadline_expired === true ||
+                      enquiry.response_deadline_expired === 1
+                    ) {
+
+                      <span class="deadline-status expired">
+                        Expired
+                      </span>
+
+                    }
+                    @else if (enquiry.response_days_remaining !== undefined) {
+
+                      <span class="deadline-status">
+                        {{ enquiry.response_days_remaining }}
+                        {{ enquiry.response_days_remaining === 1 ? 'day' : 'days' }}
+                        left
+                      </span>
+
+                    }
+
+                  </td>
+
+
+                  <!-- STATUS -->
+
+                  <td>
+
+                    <span
+                      class="status-badge"
+                      [ngClass]="getStatusClass(enquiry.response_status)">
+
+                      {{ enquiry.response_status || 'PENDING' }}
+
+                    </span>
+
+                  </td>
+
+
+                  <!-- ACTION -->
+
+                  <td class="action-column">
+
+                    <button
+                      type="button"
+                      class="view-button btn btn-sm"
+                      (click)="openEnquiry(enquiry.enquiry_id)">
+
+                      <span>
+                        View
+                      </span>
+
+                      <span class="arrow">
+                        <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                      </span>
+
+                    </button>
+
+                  </td>
+
+                </tr>
+
+              }
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+
+        <!-- MOBILE CARDS -->
+
+        <div class="mobile-enquiry-list">
+
+          @for (
+            enquiry of filteredEnquiries;
+            track trackByEnquiryId($index, enquiry)
+          ) {
+
+            <div class="enquiry-mobile-card">
+
+              <div class="mobile-card-top">
+
+                <div class="mobile-document-icon"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i></div>
+
+                <div class="mobile-enquiry-info">
+
+                  <strong>
+                    {{ enquiry.enquiry_number }}
+                  </strong>
+
+                  <span>
+                    {{ enquiry.division }}
+                  </span>
+
+                </div>
+
+                <span
+                  class="status-badge"
+                  [ngClass]="getStatusClass(enquiry.response_status)">
+
+                  {{ enquiry.response_status || 'PENDING' }}
+
+                </span>
+
+              </div>
+
+
+              <div class="mobile-card-details">
+
+                <div>
+
+                  <span class="detail-label">
+                    Enquiry Date
+                  </span>
+
+                  <strong>
+                    {{ enquiry.enquiry_date | date:'dd MMM yyyy' }}
+                  </strong>
+
+                </div>
+
+
+                <div>
+
+                  <span class="detail-label">
+                    Valid Up To
+                  </span>
+
+                  <strong>
+                    {{ enquiry.valid_up_to | date:'dd MMM yyyy' }}
+                  </strong>
+
+                </div>
+
+              </div>
+
+
+              @if (
+                enquiry.response_deadline_expired === true ||
+                enquiry.response_deadline_expired === 1
+              ) {
+
+                <div class="mobile-deadline expired">
+                  <i class="bi bi-lock-fill" aria-hidden="true"></i> Response period expired
+                </div>
+
+              }
+              @else if (enquiry.response_days_remaining !== undefined) {
+
+                <div class="mobile-deadline">
+                  <i class="bi bi-clock" aria-hidden="true"></i>
+                  {{ enquiry.response_days_remaining }}
+                  {{ enquiry.response_days_remaining === 1 ? 'day' : 'days' }}
+                  remaining
+                </div>
+
+              }
+
+
+              <button
+                type="button"
+                class="mobile-view-button btn btn-sm"
+                (click)="openEnquiry(enquiry.enquiry_id)">
+
+                Open Enquiry
+
+                <span>
+                  <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </span>
+
+              </button>
+
+            </div>
+
+          }
+
+        </div>
+
+      }
+
+    </div>
+
+  }
+
+
+  <!-- =====================================================
+       DETAIL VIEW
+  ====================================================== -->
+
+  @if (viewMode === 'details') {
+
+    @if (loadingEnquiry) {
+
+      <div class="content-card card border-0 shadow-sm rounded-3">
+
+        <div class="loading-state">
+
+          <div class="loading-spinner"></div>
+
+          <h3>Loading enquiry...</h3>
+
+          <p>
+            Preparing the purchase enquiry details.
+          </p>
+
+        </div>
+
+      </div>
+
+    }
+
+
+    @else if (selectedEnquiry) {
+
+      <!-- DETAIL HEADER -->
+
+      <div class="detail-header">
+
+        <button
+          type="button"
+          class="back-button btn btn-sm"
+          (click)="backToList()">
+
+          <span>
+            <i class="bi bi-arrow-left" aria-hidden="true"></i>
+          </span>
+
+          Back to Enquiries
+
+        </button>
+
+
+        <div class="detail-title-row">
+
+          <div>
+
+            <div class="detail-eyebrow">
+              Purchase Enquiry
+            </div>
+
+            <h1>
+              {{ selectedEnquiry.enquiry_number }}
+            </h1>
+
+            <p>
+              {{ selectedEnquiry.division }}
+            </p>
+
+          </div>
+
+
+          <span
+            class="status-badge large"
+            [ngClass]="getStatusClass(responseStatus)">
+
+            {{ responseStatus }}
+
+          </span>
+
+        </div>
+
+      </div>
+
+
+      <!-- SUMMARY CARDS -->
+
+      <div class="summary-grid">
+
+        <div class="summary-card card border-0 shadow-sm rounded-3">
+
+          <div class="summary-icon orange"><i class="bi bi-hash" aria-hidden="true"></i></div>
+
+          <div>
+
+            <span>
+              Enquiry Number
+            </span>
+
+            <strong>
+              {{ selectedEnquiry.enquiry_number }}
+            </strong>
+
+          </div>
+
+        </div>
+
+
+        <div class="summary-card card border-0 shadow-sm rounded-3">
+
+          <div class="summary-icon gray"><i class="bi bi-calendar3" aria-hidden="true"></i></div>
+
+          <div>
+
+            <span>
+              Enquiry Date
+            </span>
+
+            <strong>
+              {{ selectedEnquiry.enquiry_date | date:'dd MMM yyyy' }}
+            </strong>
+
+          </div>
+
+        </div>
+
+
+        <div class="summary-card card border-0 shadow-sm rounded-3">
+
+          <div class="summary-icon gray"><i class="bi bi-clock" aria-hidden="true"></i></div>
+
+          <div>
+
+            <span>
+              Valid Up To
+            </span>
+
+            <strong>
+              {{ selectedEnquiry.valid_up_to | date:'dd MMM yyyy' }}
+            </strong>
+
+          </div>
+
+        </div>
+
+
+        <div class="summary-card card border-0 shadow-sm rounded-3">
+
+          <div class="summary-icon orange"><i class="bi bi-hash" aria-hidden="true"></i></div>
+
+          <div>
+
+            <span>
+              Total Items
+            </span>
+
+            <strong>
+              {{ totalItems }}
+            </strong>
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- =====================================================
+           RESPONSE DEADLINE
+      ====================================================== -->
+
+      @if (isResponseExpired) {
+
+        <div class="response-expired-banner">
+
+          <div class="expired-icon"><i class="bi bi-lock-fill" aria-hidden="true"></i></div>
+
+          <div class="expired-content">
+
+            <strong>
+              Quotation Response Period Expired
+            </strong>
+
+            <p>
+              The quotation response period for this purchase enquiry has expired.
+              You can no longer enter, edit, save, or submit your response.
+            </p>
+
+            <div class="expired-details">
+
+              <span>
+                <strong>Valid Up To:</strong>
+                {{ selectedEnquiry.valid_up_to | date:'dd MMM yyyy' }}
+              </span>
+
+              <span>
+                <strong>Status:</strong>
+                Response Closed
+              </span>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      }
+      @else {
+
+        <div class="response-deadline-banner">
+
+          <div class="deadline-icon">
+            <i class="bi bi-clock" aria-hidden="true"></i>
+          </div>
+
+          <div class="deadline-content">
+
+            <strong>
+              Response Deadline
+            </strong>
+
+            <p>
+              Please submit your quotation before the response period expires.
+            </p>
+
+            <div class="deadline-details">
+
+              <span>
+                <strong>Valid Up To:</strong>
+                {{ selectedEnquiry.valid_up_to | date:'dd MMM yyyy' }}
+              </span>
+
+              <span>
+                <strong>
+                  {{ responseDaysRemaining }}
+                  {{ responseDaysRemaining === 1 ? 'day' : 'days' }}
+                  remaining
+                </strong>
+              </span>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      }
+
+
+      <!-- RESPONSE PROGRESS -->
+
+      <div class="progress-card">
+
+        <div class="progress-header">
+
+          <div>
+
+            <span class="progress-label">
+              Response Completion
+            </span>
+
+            <strong>
+              {{ completedItems }} / {{ totalItems }} items
+            </strong>
+
+          </div>
+
+          <span class="progress-percent">
+
+            {{
+              totalItems
+                ? ((completedItems / totalItems) * 100 | number:'1.0-0')
+                : 0
+            }}%
+
+          </span>
+
+        </div>
+
+
+        <div class="progress-track">
+
+          <div
+            class="progress-fill"
+            [style.width.%]="
+              totalItems
+                ? (completedItems / totalItems) * 100
+                : 0
+            ">
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- ITEMS CARD -->
+
+      <div class="content-card response-card card border-0 shadow-sm rounded-3">
+
+        <div class="card-header response-card-header">
+
+          <div>
+
+            <h2>Quotation Details</h2>
+
+            <p>
+              Enter your response quantity and rate for each enquiry item.
+            </p>
+
+          </div>
+
+
+          @if (isResponseExpired) {
+
+            <div class="locked-message expired">
+
+              <span>
+                <i class="bi bi-lock-fill" aria-hidden="true"></i>
+              </span>
+
+              Response Period Expired
+
+            </div>
+
+          }
+          @else if (!canEditResponse) {
+
+            <div class="locked-message">
+
+              <span>
+                <i class="bi bi-lock-fill" aria-hidden="true"></i>
+              </span>
+
+              Response Locked
+
+            </div>
+
+          }
+
+        </div>
+
+
+        <!-- DESKTOP RESPONSE TABLE -->
+
+        <div class="response-table-wrapper table-responsive">
+
+          <table class="response-table table align-middle">
+
+            <thead>
+
+              <tr>
+
+                <th class="serial-column">
+                  S/N
+                </th>
+
+                <th class="code-column">
+                  Item Code
+                </th>
+
+                <th>
+                  Item Description
+                </th>
+
+                <th class="qty-column">
+                  Enquiry Qty
+                </th>
+
+                <th class="unit-column">
+                  Unit
+                </th>
+
+                <th class="input-column">
+                  Response Qty
+                </th>
+
+                <th class="input-column">
+                  Rate
+                </th>
+
+                <th class="remarks-column">
+                  Remarks
+                </th>
+
+              </tr>
+
+            </thead>
+
+
+            <tbody>
+
+              @for (
+                item of responseItems;
+                track trackByItemId($index, item)
+              ) {
+
+                <tr
+                  [class.completed-row]="isItemCompleted(item)">
+
+                  <!-- S/N -->
+
+                  <td>
+
+                    <div class="serial-badge">
+                      {{ item.serial_number || ($index + 1) }}
+                    </div>
+
+                  </td>
+
+
+                  <!-- ITEM CODE -->
+
+                  <td>
+
+                    <span class="item-code">
+                      {{ item.item_code || '—' }}
+                    </span>
+
+                  </td>
+
+
+                  <!-- ITEM -->
+
+                  <td>
+
+                    <div class="item-description">
+
+                      <strong>
+                        {{ item.item_name }}
+                      </strong>
+
+                    </div>
+
+                  </td>
+
+
+                  <!-- ENQUIRY QTY -->
+
+                  <td>
+
+                    <strong class="enquiry-qty">
+                      {{ item.enquiry_quantity }}
+                    </strong>
+
+                  </td>
+
+
+                  <!-- UNIT -->
+
+                  <td>
+
+                    <span class="unit-badge">
+                      {{ item.unit || '—' }}
+                    </span>
+
+                  </td>
+
+
+                  <!-- RESPONSE QTY -->
+
+                  <td>
+
+                    <div class="input-wrapper">
+
+                      <input
+                        type="number"
+                        min="0"
+                        step="0.001"
+                        [(ngModel)]="item.response_quantity"
+                        [disabled]="!canEditResponse"
+                        placeholder="0"
+                       class="form-control">
+
+                    </div>
+
+                  </td>
+
+
+                  <!-- RATE -->
+
+                  <td>
+
+                    <div class="input-wrapper rate-input">
+
+                      <span class="currency">
+                        ₹
+                      </span>
+
+                      <input
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        [(ngModel)]="item.rate"
+                        [disabled]="!canEditResponse"
+                        placeholder="0.00"
+                       class="form-control">
+
+                    </div>
+
+                  </td>
+
+
+                  <!-- REMARKS -->
+
+                  <td>
+
+                    <input
+                      type="text"
+                      class="remarks-input form-control"
+                      [(ngModel)]="item.remarks"
+                      [disabled]="!canEditResponse"
+                      placeholder="Optional"
+                    />
+
+                  </td>
+
+                </tr>
+
+              }
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+
+        <!-- MOBILE RESPONSE CARDS -->
+
+        <div class="mobile-response-list">
+
+          @for (
+            item of responseItems;
+            track trackByItemId($index, item)
+          ) {
+
+            <div
+              class="response-mobile-card"
+              [class.completed-row]="isItemCompleted(item)">
+
+              <div class="mobile-item-header">
+
+                <div class="mobile-item-number">
+
+                  <span>
+                    #{{ item.serial_number || ($index + 1) }}
+                  </span>
+
+                  @if (isItemCompleted(item)) {
+
+                    <span class="completed-check">
+                      <i class="bi bi-check-lg" aria-hidden="true"></i>
+                    </span>
+
+                  }
+
+                </div>
+
+                <span class="unit-badge">
+                  {{ item.unit || '—' }}
+                </span>
+
+              </div>
+
+
+              <div class="mobile-item-code">
+
+                Item Code:
+
+                <strong>
+                  {{ item.item_code || '—' }}
+                </strong>
+
+              </div>
+
+
+              <div class="mobile-item-name">
+
+                {{ item.item_name }}
+
+              </div>
+
+
+              <div class="mobile-quantity-info">
+
+                <span>
+                  Enquiry Quantity
+                </span>
+
+                <strong>
+                  {{ item.enquiry_quantity }}
+                  {{ item.unit }}
+                </strong>
+
+              </div>
+
+
+              <div class="mobile-input-grid">
+
+                <div class="mobile-field">
+
+                  <label>
+                    Response Qty
+                  </label>
+
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.001"
+                    [(ngModel)]="item.response_quantity"
+                    [disabled]="!canEditResponse"
+                    placeholder="Enter quantity"
+                   class="form-control">
+
+                </div>
+
+
+                <div class="mobile-field">
+
+                  <label>
+                    Rate
+                  </label>
+
+                  <div class="mobile-rate-input">
+
+                    <span>
+                      ₹
+                    </span>
+
+                    <input
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      [(ngModel)]="item.rate"
+                      [disabled]="!canEditResponse"
+                      placeholder="Enter rate"
+                     class="form-control">
+
+                  </div>
+
+                </div>
+
+              </div>
+
+
+              <div class="mobile-field">
+
+                <label>
+                  Remarks
+                </label>
+
+                <input
+                  type="text"
+                  [(ngModel)]="item.remarks"
+                  [disabled]="!canEditResponse"
+                  placeholder="Optional remarks"
+                 class="form-control">
+
+              </div>
+
+            </div>
+
+          }
+
+        </div>
+
+
+        <!-- ACTION FOOTER -->
+
+        @if (canEditResponse) {
+
+          <div class="response-actions">
+
+            <div class="action-note">
+
+              <span class="note-icon">
+                <i class="bi bi-info-circle" aria-hidden="true"></i>
+              </span>
+
+              <span>
+                Please verify all quantities and rates before submitting.
+              </span>
+
+            </div>
+
+
+            <div class="action-buttons">
+
+              <button
+                type="button"
+                class="draft-button btn btn-sm"
+                (click)="saveDraft()"
+                [disabled]="savingDraft || submitting || isResponseExpired">
+
+                @if (savingDraft) {
+
+                  <span class="button-spinner"></span>
+
+                  Saving...
+
+                } @else {
+
+                  <span>
+                    Save Draft
+                  </span>
+
+                }
+
+              </button>
+
+
+              <button
+                type="button"
+                class="submit-button btn btn-sm"
+                (click)="openSubmitConfirmation()"
+                [disabled]="savingDraft || submitting || isResponseExpired">
+
+                <span>
+                  Submit Response
+                </span>
+
+                <span>
+                  <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </span>
+
+              </button>
+
+            </div>
+
+          </div>
+
+        }
+        @else if (isResponseExpired) {
+
+          <div class="response-expired-footer">
+
+            <div class="expired-footer-icon">
+              <i class="bi bi-lock-fill" aria-hidden="true"></i>
+            </div>
+
+            <div>
+
+              <strong>
+                Response submission is closed
+              </strong>
+
+              <p>
+                The deadline for this purchase enquiry was
+                {{ selectedEnquiry.valid_up_to | date:'dd MMM yyyy' }}.
+                No further changes can be made.
+              </p>
+
+            </div>
+
+          </div>
+
+        }
+
+
+      </div>
+
+
+      <!-- PDF REFERENCE -->
+
+      <div class="reference-card">
+
+        <div class="reference-icon"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i></div>
+
+        <div class="reference-content">
+
+          <strong>
+            Original Purchase Enquiry
+          </strong>
+
+          <span>
+            {{ selectedEnquiry.pdf_file_name || 'Purchase Enquiry PDF' }}
+          </span>
+
+        </div>
+
+        <div class="reference-info">
+          Use the original enquiry PDF as reference while preparing your quotation.
+        </div>
+
+      </div>
+
+    }
+
+  }
+
+
+  <!-- =====================================================
+       SUBMIT CONFIRMATION MODAL
+  ====================================================== -->
+
+  @if (showSubmitConfirmation) {
+
+    <div
+      class="modal-backdrop"
+      (click)="closeSubmitConfirmation()">
+
+      <div
+        class="confirmation-modal password-modal"
+        (click)="$event.stopPropagation()">
+
+        <div class="password-modal-icon"><i class="bi bi-shield-lock" aria-hidden="true"></i></div>
+
+        <h2>
+          Enter Password
+        </h2>
+
+        <div class="password-field">
+
+          <input
+            type="password"
+            [(ngModel)]="submitPassword"
+            placeholder="Enter Password"
+            autocomplete="current-password"
+            [disabled]="authenticatingSubmit"
+            (keyup.enter)="submitResponse()"
+           class="form-control">
+
+        </div>
+
+        @if (submitPasswordError) {
+
+          <div class="password-error">
+
+            <span class="password-error-icon"><i class="bi bi-exclamation-lg" aria-hidden="true"></i></span>
+
+            <span>
+              {{ submitPasswordError }}
+            </span>
+
+          </div>
+
+        }
+
+        @if (submitPasswordAttempts > 0 && submitPasswordAttempts < maxSubmitPasswordAttempts) {
+
+          <div class="password-attempts">
+            Attempt {{ submitPasswordAttempts }} of {{ maxSubmitPasswordAttempts }}
+          </div>
+
+        }
+
+        <div class="modal-actions password-modal-actions">
+
+          <button
+            type="button"
+            class="cancel-button btn btn-sm"
+            (click)="closeSubmitConfirmation()"
+            [disabled]="authenticatingSubmit">
+
+            Cancel
+
+          </button>
+
+          <button
+            type="button"
+            class="confirm-button btn btn-sm"
+            (click)="submitResponse()"
+            [disabled]="
+              authenticatingSubmit ||
+              !submitPassword.trim() ||
+              isResponseExpired
+            ">
+
+            @if (authenticatingSubmit) {
+
+              <span class="button-spinner"></span>
+
+              Authenticate &amp; Submit
+
+            } @else {
+
+              Authenticate &amp; Submit
+
+            }
+
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  }
+
+</div>

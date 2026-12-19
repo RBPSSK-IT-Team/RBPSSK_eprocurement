@@ -1,0 +1,13 @@
+/* ==========================================================================
+   GLOBAL STYLES
+   Order matters: Bootstrap first (grid + utilities), then the design system
+   re-skins it. Page stylesheets add only page-specific rules.
+   ========================================================================== */
+@import 'bootstrap/dist/css/bootstrap.min.css';
+
+@import './styles/tokens';
+@import './styles/base';
+@import './styles/bootstrap-theme';
+@import './styles/components';
+@import './styles/overlays';
+@import './styles/atmosphere';

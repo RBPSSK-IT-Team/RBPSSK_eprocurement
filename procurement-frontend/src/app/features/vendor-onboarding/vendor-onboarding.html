@@ -1,0 +1,1007 @@
+<div class="vendor-onboarding-page">
+  <section class="page-header d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+    <div class="page-header-content">
+      <div class="breadcrumb">
+        <span>Vendors</span>
+        <span class="breadcrumb-separator">/</span>
+        <strong>Onboarding &amp; Approval</strong>
+      </div>
+      <h1>Vendor Onboarding &amp; Approvals</h1>
+      <p>Review vendor registrations, verify KYC documents, and approve or reject applications.</p>
+    </div>
+
+    <button type="button" class="primary-button btn" (click)="openCreateModal()">
+      <i class="bi bi-person-plus me-2" aria-hidden="true"></i>
+      <span>Initiate Vendor Account</span>
+    </button>
+  </section>
+
+  <!-- =========================================================
+       QUEUE LIST VIEW
+  ========================================================== -->
+  @if (!selectedProfile && !detailLoading) {
+    @if (alertMeta.pendingReopenRequests > 0) {
+      <div class="alert alert-warning border-warning shadow-sm rounded-3 mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <div>
+          <i class="bi bi-bell-fill me-2" aria-hidden="true"></i>
+          <strong>{{ alertMeta.pendingReopenRequests }} Vendor Reopen Request{{ alertMeta.pendingReopenRequests > 1 ? 's' : '' }} Waiting for Review!</strong>
+          <span class="ms-1">Vendors have requested permission to edit/update their profile details.</span>
+        </div>
+        @if (statusFilter !== 'REOPEN_REQUESTED') {
+          <button type="button" class="btn btn-sm btn-warning fw-semibold" (click)="setFilter('REOPEN_REQUESTED')">
+            Review Reopen Requests
+          </button>
+        }
+      </div>
+    }
+
+    @let counts = queueCounts;
+    <section class="row g-3 mb-3">
+      <div class="col-6 col-xl-3">
+        <div class="vo-kpi-card shadow-sm" (click)="setFilter('ALL')">
+          <div class="vo-kpi-icon"><i class="bi bi-people" aria-hidden="true"></i></div>
+          <div>
+            <div class="vo-kpi-val">{{ counts.total }}</div>
+            <div class="vo-kpi-label">Listed Applications</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-xl-3">
+        <div class="vo-kpi-card shadow-sm" (click)="setFilter('PENDING_APPROVAL')">
+          <div class="vo-kpi-icon pending"><i class="bi bi-hourglass-split" aria-hidden="true"></i></div>
+          <div>
+            <div class="vo-kpi-val">{{ counts.pending }}</div>
+            <div class="vo-kpi-label">Pending Review</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-xl-3">
+        <div class="vo-kpi-card shadow-sm" (click)="setFilter('APPROVED')">
+          <div class="vo-kpi-icon approved"><i class="bi bi-patch-check" aria-hidden="true"></i></div>
+          <div>
+            <div class="vo-kpi-val">{{ counts.approved }}</div>
+            <div class="vo-kpi-label">Approved Vendors</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-xl-3">
+        <div class="vo-kpi-card shadow-sm" (click)="setFilter('REOPEN_REQUESTED')">
+          <div class="vo-kpi-icon warning"><i class="bi bi-unlock" aria-hidden="true"></i></div>
+          <div>
+            <div class="vo-kpi-val">{{ alertMeta.pendingReopenRequests || counts.reopenRequests }}</div>
+            <div class="vo-kpi-label">Reopen Requests</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card border-0 shadow-sm rounded-3 mb-3 p-3">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <div class="btn-group flex-wrap" role="group" aria-label="Filter by status">
+          @for (tab of [
+            { id: 'ALL', label: 'All' },
+            { id: 'PENDING_APPROVAL', label: 'Pending Approval' },
+            { id: 'REOPEN_REQUESTED', label: 'Reopen Requests' },
+            { id: 'REOPENED', label: 'Reopened' },
+            { id: 'REJECTED', label: 'Rejected' },
+            { id: 'DRAFT', label: 'Draft' },
+            { id: 'APPROVED', label: 'Approved' }
+          ]; track tab.id) {
+            <button
+              type="button"
+              class="btn btn-sm"
+              [class.btn-primary]="statusFilter === tab.id"
+              [class.btn-outline-secondary]="statusFilter !== tab.id"
+              (click)="setFilter(tab.id)"
+            >
+              {{ tab.label }}
+            </button>
+          }
+        </div>
+
+        <div class="d-flex gap-2">
+          <input
+            type="search"
+            class="form-control"
+            style="min-width: 220px;"
+            placeholder="Search code, name, email..."
+            [(ngModel)]="searchTerm"
+            (keyup.enter)="loadRegistrations()"
+          />
+          <button type="button" class="btn btn-outline-secondary" (click)="loadRegistrations()">
+            Search
+          </button>
+        </div>
+      </div>
+    </section>
+
+    @if (errorMessage) {
+      <div class="alert alert-danger border-0 shadow-sm rounded-3">{{ errorMessage }}</div>
+    }
+
+    @if (loading) {
+      <div class="loading-card card border-0 shadow-sm rounded-3">
+        <div class="loading-spinner"></div>
+        <span>Loading vendor registrations...</span>
+      </div>
+    } @else {
+      <section class="table-card card border-0 shadow-sm rounded-3 overflow-hidden">
+        <div class="table-wrapper table-responsive">
+          <table class="table align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Code / App ID</th>
+                <th>Vendor &amp; Source</th>
+                <th>Mobile</th>
+                <th>Docs</th>
+                <th>Status</th>
+                <th>Updated</th>
+                <th class="text-end">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of registrations; track row.supplier_id) {
+                <tr [class.table-warning]="row.reopen_request_status === 'PENDING'">
+                  <td>
+                    <span class="vo-code-pill">{{ row.vendor_code || row.registration_code || '—' }}</span>
+                    @if (row.vendor_code && row.registration_code) {
+                      <div class="small text-muted mt-1">{{ row.registration_code }}</div>
+                    }
+                  </td>
+                  <td>
+                    <div class="d-flex align-items-center gap-2">
+                      <span class="vo-avatar sm">{{ vendorInitials(row.vendor_name) }}</span>
+                      <div>
+                        <div class="fw-semibold text-dark" style="font-size: 15px;">{{ row.vendor_name }}</div>
+                        <div class="small text-muted">
+                          {{ row.email_1 || '—' }} &bull; {{ sourceLabel(row.registration_source) }}
+                        </div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="fw-medium">{{ row.mobile_1 || '—' }}</td>
+                  <td>
+                    <span class="badge bg-light text-dark border">{{ row.document_count }} files</span>
+                    @if ((row.expiring_doc_count || 0) > 0) {
+                      <div class="mt-1">
+                        <span class="badge bg-danger-subtle text-danger">{{ row.expiring_doc_count }} Expiring</span>
+                      </div>
+                    }
+                  </td>
+                  <td>
+                    <span class="status-pill" [attr.data-status]="row.approval_status">
+                      {{ statusLabel(row.approval_status, row.approval_type) }}
+                    </span>
+                    @if (row.reopen_request_status === 'PENDING') {
+                      <div class="mt-1">
+                        <span class="badge bg-warning text-dark">Reopen Requested</span>
+                      </div>
+                    }
+                  </td>
+                  <td class="text-muted">{{ row.updated_at | date:'dd MMM yyyy' }}</td>
+                  <td class="text-end">
+                    <button
+                      type="button"
+                      class="btn btn-sm px-3"
+                      [class.btn-warning]="row.reopen_request_status === 'PENDING'"
+                      [class.fw-semibold]="row.reopen_request_status === 'PENDING'"
+                      [class.btn-outline-primary]="row.reopen_request_status !== 'PENDING'"
+                      (click)="openReview(row.supplier_id)"
+                    >
+                      {{ row.reopen_request_status === 'PENDING' ? 'Review Request' : 'Review' }}
+                    </button>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="7" class="text-center py-4 text-muted">No vendor registrations found.</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+  }
+
+  <!-- =========================================================
+       SPACIOUS, READABLE VENDOR REVIEW VIEW
+  ========================================================== -->
+  @if (detailLoading) {
+    <div class="loading-card card border-0 shadow-sm rounded-3">
+      <div class="loading-spinner"></div>
+      <span>Loading vendor profile details...</span>
+    </div>
+  }
+
+  @if (selectedProfile) {
+    <!-- HERO SUMMARY + QUICK SECTION JUMP BAR -->
+    <section class="vo-hero shadow-sm mb-3">
+      <div class="vo-hero-top">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+          <div class="d-flex align-items-start gap-3">
+            <div class="vo-avatar">{{ vendorInitials(selectedProfile.vendorName) }}</div>
+            <div>
+              <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                <span class="vo-code-pill">{{ selectedProfile.vendorCode || selectedProfile.registrationCode }}</span>
+                @if (selectedProfile.vendorCode && selectedProfile.registrationCode) {
+                  <span class="vo-source-pill">App ID: {{ selectedProfile.registrationCode }}</span>
+                }
+                <span class="vo-source-pill">{{ sourceLabel(selectedProfile.registrationSource) }}</span>
+                <span class="text-muted small">Version {{ selectedProfile.profileVersion }}</span>
+              </div>
+              <h2 class="vo-review-title">{{ selectedProfile.vendorName }}</h2>
+              <div class="vo-hero-meta">
+                <span><i class="bi bi-envelope me-1" aria-hidden="true"></i>{{ selectedProfile.email1 || '—' }}</span>
+                <span><i class="bi bi-phone me-1" aria-hidden="true"></i>{{ selectedProfile.mobile1 || '—' }}</span>
+                <span><i class="bi bi-geo-alt me-1" aria-hidden="true"></i>{{ selectedProfile.commDistrict || '—' }}, {{ selectedProfile.commState || '—' }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <span class="status-pill" [attr.data-status]="selectedProfile.approvalStatus">
+              {{ statusLabel(selectedProfile.approvalStatus, selectedProfile.approvalType) }}
+            </span>
+            @if (selectedProfile.approvalStatus === 'APPROVED' || selectedProfile.approvalStatus === 'PENDING_APPROVAL') {
+              <button type="button" class="btn btn-success" (click)="downloadCertificatePdf()">
+                <i class="bi bi-file-earmark-pdf me-1" aria-hidden="true"></i>
+                {{ selectedProfile.approvalStatus === 'APPROVED' ? 'Certificate & Docs PDF' : 'Print Form & Docs PDF' }}
+              </button>
+            }
+            @if (selectedProfile.approvalStatus === 'PENDING_APPROVAL') {
+              <button type="button" class="btn primary-button" (click)="scrollToSection('vo-decision-section')">
+                <i class="bi bi-clipboard2-check me-1" aria-hidden="true"></i>
+                Take Decision
+              </button>
+            }
+            <button type="button" class="btn btn-outline-secondary" (click)="closeReview()">
+              <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
+              Back to List
+            </button>
+          </div>
+        </div>
+
+        <!-- KYC READINESS PILLS -->
+        <div class="d-flex flex-wrap gap-2 mt-3">
+          @for (item of kycChecklist; track item.label) {
+            <span class="vo-check-pill" [class.ok]="item.ok">
+              <i class="bi" [class.bi-check-circle-fill]="item.ok" [class.bi-dash-circle]="!item.ok" aria-hidden="true"></i>
+              <span>{{ item.label }}</span>
+            </span>
+          }
+        </div>
+      </div>
+
+      <div class="vo-jump-bar">
+        <div class="d-flex flex-wrap gap-2">
+          <button type="button" class="vo-jump-btn" (click)="scrollToSection('vo-business-section')">
+            1. Business &amp; Statutory
+          </button>
+          <button type="button" class="vo-jump-btn" (click)="scrollToSection('vo-contact-section')">
+            2. Contact &amp; Bank
+          </button>
+          <button type="button" class="vo-jump-btn" (click)="scrollToSection('vo-address-section')">
+            3. Addresses &amp; Scope
+          </button>
+          <button type="button" class="vo-jump-btn" (click)="scrollToSection('vo-docs-section')">
+            4. Documents ({{ selectedProfile.documents.length }})
+          </button>
+          <button type="button" class="vo-jump-btn" (click)="scrollToSection('vo-decision-section')">
+            5. Approve / Reject
+          </button>
+        </div>
+        <button type="button" class="btn btn-link btn-sm text-decoration-none p-0 fw-semibold" (click)="showHistory = !showHistory">
+          <i class="bi bi-clock-history me-1" aria-hidden="true"></i>
+          {{ showHistory ? 'Hide Audit History' : 'View Audit History (' + selectedProfile.history.length + ')' }}
+        </button>
+      </div>
+    </section>
+
+    @if (detailError) {
+      <div class="alert alert-danger border-0 shadow-sm rounded-3 mb-3">{{ detailError }}</div>
+    }
+
+    @if (selectedProfile.reopenRequestStatus === 'PENDING') {
+      <section class="vo-card shadow-sm mb-3 border border-warning">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+          <div>
+            <span class="badge bg-warning text-dark mb-1">Vendor Reopen Request Pending</span>
+            <h3 class="vo-card-title mb-1">
+              <i class="bi bi-unlock" aria-hidden="true"></i>
+              Vendor Requested Profile Reopen
+            </h3>
+          </div>
+          @if (selectedProfile.reopenRequestedAt) {
+            <span class="small text-muted">Requested: {{ selectedProfile.reopenRequestedAt | date:'dd MMM yyyy, HH:mm' }}</span>
+          }
+        </div>
+        <div class="p-3 rounded-3 bg-light border mb-3" style="font-size: 14.5px;">
+          <strong>Vendor Reason:</strong> {{ selectedProfile.reopenRequestReason }}
+        </div>
+        <div class="row g-2 align-items-end">
+          <div class="col-lg-7">
+            <label class="form-label fw-semibold" style="font-size: 14px;">Admin Review Remark (optional to approve, mandatory to decline)</label>
+            <input
+              type="text"
+              class="form-control"
+              [(ngModel)]="reopenReviewNote"
+              [disabled]="actionBusy"
+              placeholder="Enter remark or instructions for the vendor..."
+            />
+          </div>
+          <div class="col-lg-5 d-flex flex-wrap justify-content-lg-end gap-2">
+            <button type="button" class="btn btn-outline-danger fw-semibold" [disabled]="actionBusy" (click)="declineReopenRequest()">
+              Decline Request
+            </button>
+            <button type="button" class="btn btn-warning fw-semibold" [disabled]="actionBusy" (click)="approveReopenRequest()">
+              <i class="bi bi-unlock me-1" aria-hidden="true"></i>
+              Approve Reopen &amp; Unlock
+            </button>
+          </div>
+        </div>
+      </section>
+    }
+
+    @if (selectedProfile.recentChanges) {
+      @let rc = selectedProfile.recentChanges;
+      <section class="vo-card shadow-sm mb-3 border border-info">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+          <div>
+            <span class="badge bg-info text-dark mb-1">
+              {{ rc.baselineAction === 'REOPENED_FOR_UPDATE' ? 'Changes After Reopen' : 'Changes After Rejection' }}
+            </span>
+            <h3 class="vo-card-title mb-1">
+              <i class="bi bi-diff" aria-hidden="true"></i>
+              Updated Information Summary ({{ rc.fieldChanges.length }} Field{{ rc.fieldChanges.length === 1 ? '' : 's' }}, {{ rc.documentChanges.length }} Document{{ rc.documentChanges.length === 1 ? '' : 's' }})
+            </h3>
+          </div>
+          @if (rc.baselineAt) {
+            <span class="small text-muted">Since {{ rc.baselineAt | date:'dd MMM yyyy, HH:mm' }}</span>
+          }
+        </div>
+
+        @if (rc.baselineReason) {
+          <div class="small text-muted mb-3">
+            <strong>Reopen / Review Reason:</strong> {{ rc.baselineReason }}
+          </div>
+        }
+
+        @if (!rc.hasChanges) {
+          <div class="alert alert-light border mb-0" style="font-size: 14px;">
+            No field or document differences detected yet compared to the previous version.
+          </div>
+        } @else {
+          @if (rc.fieldChanges.length > 0) {
+            <div class="table-responsive mb-3">
+              <table class="table table-sm table-bordered align-middle mb-0" style="font-size: 14px;">
+                <thead class="table-light">
+                  <tr>
+                    <th style="width: 26%;">Changed Field</th>
+                    <th style="width: 37%;">Previous Value</th>
+                    <th style="width: 37%;">New Updated Value</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (fc of rc.fieldChanges; track fc.field) {
+                    <tr>
+                      <td class="fw-semibold text-dark">{{ fc.label }}</td>
+                      <td class="text-muted"><span class="text-decoration-line-through">{{ fc.previousValue }}</span></td>
+                      <td class="fw-semibold text-success bg-success-subtle">{{ fc.currentValue }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+
+          @if (rc.documentChanges.length > 0) {
+            <div class="d-grid gap-2">
+              @for (dc of rc.documentChanges; track dc.documentType) {
+                <div class="p-2 px-3 rounded-3 border bg-light d-flex flex-wrap justify-content-between align-items-center gap-2" style="font-size: 14px;">
+                  <div>
+                    <span class="badge me-2"
+                      [class.bg-success]="dc.changeType === 'ADDED'"
+                      [class.bg-warning]="dc.changeType === 'REPLACED'"
+                      [class.text-dark]="dc.changeType === 'REPLACED'"
+                      [class.bg-danger]="dc.changeType === 'REMOVED'"
+                    >{{ dc.changeType }}</span>
+                    <strong>{{ docLabel(dc.documentType) }}</strong>
+                  </div>
+                  <div class="small">
+                    @if (dc.previousFileName) {
+                      <span class="text-muted text-decoration-line-through me-2">{{ dc.previousFileName }}</span>
+                    }
+                    @if (dc.currentFileName) {
+                      <span class="fw-semibold text-success">{{ dc.currentFileName }}</span>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          }
+        }
+      </section>
+    }
+
+    <!-- ROW 1: BUSINESS & STATUTORY + CONTACT & BANKING -->
+    <div class="row g-3 mb-3">
+      <div class="col-lg-6" id="vo-business-section">
+        <div class="vo-card shadow-sm h-100">
+          <h3 class="vo-card-title">
+            <i class="bi bi-building" aria-hidden="true"></i>
+            Organization &amp; Statutory Details
+          </h3>
+          <div class="vo-rows">
+            <div class="vo-row" [class.bg-warning-subtle]="isFieldChanged('industry_type')">
+              <span class="vo-row-k">
+                Industry Type
+                @if (isFieldChanged('industry_type')) { <span class="badge bg-warning text-dark ms-1">Updated</span> }
+              </span>
+              <span class="vo-row-v">{{ selectedProfile.industryType || '—' }}</span>
+            </div>
+            <div class="vo-row" [class.bg-warning-subtle]="isFieldChanged('year_of_establishment')">
+              <span class="vo-row-k">
+                Year Established
+                @if (isFieldChanged('year_of_establishment')) { <span class="badge bg-warning text-dark ms-1">Updated</span> }
+              </span>
+              <span class="vo-row-v">{{ selectedProfile.yearOfEstablishment || '—' }}</span>
+            </div>
+            <div class="vo-row" [class.bg-warning-subtle]="isFieldChanged('encrypted_pan')">
+              <span class="vo-row-k">
+                PAN Number <span class="vo-encrypted-tag"><i class="bi bi-shield-lock" aria-hidden="true"></i> AES</span>
+                @if (isFieldChanged('encrypted_pan')) { <span class="badge bg-warning text-dark ms-1">Updated</span> }
+              </span>
+              <span class="vo-row-v">{{ selectedProfile.pan || '—' }}</span>
+            </div>
+            <div class="vo-row" [class.bg-warning-subtle]="isFieldChanged('gst_registered', 'gst_number', 'gst_not_registered_reason')">
+              <span class="vo-row-k">
+                GST Registration
+                @if (isFieldChanged('gst_registered', 'gst_number', 'gst_not_registered_reason')) { <span class="badge bg-warning text-dark ms-1">Updated</span> }
+              </span>
+              <span class="vo-row-v">
+                @if (selectedProfile.gstRegistered === true) {
+                  {{ selectedProfile.gstNumber || 'Registered' }}
+                } @else if (selectedProfile.gstRegistered === false) {
+                  Not Registered ({{ selectedProfile.gstNotRegisteredReason || '—' }})
+                } @else {
+                  —
+                }
+              </span>
+            </div>
+            <div class="vo-row" [class.bg-warning-subtle]="isFieldChanged('office_working_time', 'weekly_off')">
+              <span class="vo-row-k">
+                Office Hours &amp; Off
+                @if (isFieldChanged('office_working_time', 'weekly_off')) { <span class="badge bg-warning text-dark ms-1">Updated</span> }
+              </span>
+              <span class="vo-row-v">{{ selectedProfile.officeWorkingTime || '—' }} ({{ selectedProfile.weeklyOff || '—' }})</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6" id="vo-contact-section">
+        <div class="vo-card shadow-sm h-100">
+          <h3 class="vo-card-title">
+            <i class="bi bi-bank" aria-hidden="true"></i>
+            Contact Person &amp; Bank Details
+          </h3>
+          <div class="vo-rows">
+            <div class="vo-row" [class.bg-warning-subtle]="isFieldChanged('contact_first_name', 'contact_middle_name', 'contact_last_name')">
+              <span class="vo-row-k">
+                Authorized Contact
+                @if (isFieldChanged('contact_first_name', 'contact_middle_name', 'contact_last_name')) { <span class="badge bg-warning text-dark ms-1">Updated</span> }
+              </span>
+              <span class="vo-row-v">{{ selectedProfile.contactFirstName || '—' }} {{ selectedProfile.contactMiddleName || '' }} {{ selectedProfile.contactLastName || '' }}</span>
+            </div>
+            <div class="vo-row" [class.bg-warning-subtle]="isFieldChanged('encrypted_dob')">
+              <span class="vo-row-k">
+                Date of Birth <span class="vo-encrypted-tag"><i class="bi bi-shield-lock" aria-hidden="true"></i> AES</span>
+                @if (isFieldChanged('encrypted_dob')) { <span class="badge bg-warning text-dark ms-1">Updated</span> }
+              </span>
+              <span class="vo-row-v">{{ selectedProfile.dob || '—' }}</span>
+            </div>
+            <div class="vo-row" [class.bg-warning-subtle]="isFieldChanged('bank_name', 'bank_branch')">
+              <span class="vo-row-k">
+                Bank &amp; Branch
+                @if (isFieldChanged('bank_name', 'bank_branch')) { <span class="badge bg-warning text-dark ms-1">Updated</span> }
+              </span>
+              <span class="vo-row-v">{{ selectedProfile.bankName || '—' }} ({{ selectedProfile.bankBranch || '—' }})</span>
+            </div>
+            <div class="vo-row" [class.bg-warning-subtle]="isFieldChanged('encrypted_bank_account_number')">
+              <span class="vo-row-k">
+                Account Number <span class="vo-encrypted-tag"><i class="bi bi-shield-lock" aria-hidden="true"></i> AES</span>
+                @if (isFieldChanged('encrypted_bank_account_number')) { <span class="badge bg-warning text-dark ms-1">Updated</span> }
+              </span>
+              <span class="vo-row-v">{{ selectedProfile.bankAccountNumber || '—' }}</span>
+            </div>
+            <div class="vo-row" [class.bg-warning-subtle]="isFieldChanged('bank_account_type', 'bank_ifsc_code')">
+              <span class="vo-row-k">
+                Type &amp; IFSC Code
+                @if (isFieldChanged('bank_account_type', 'bank_ifsc_code')) { <span class="badge bg-warning text-dark ms-1">Updated</span> }
+              </span>
+              <span class="vo-row-v">{{ selectedProfile.bankAccountType || '—' }} &bull; {{ selectedProfile.bankIfscCode || '—' }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ROW 2: ADDRESSES & CATEGORIES -->
+    <div class="row g-3 mb-3" id="vo-address-section">
+      <div class="col-lg-6">
+        <div class="vo-card shadow-sm h-100">
+          <h3 class="vo-card-title">
+            <i class="bi bi-geo-alt" aria-hidden="true"></i>
+            Communication Address
+          </h3>
+          <div class="vo-addr-box">
+            <div class="fw-semibold text-dark mb-1">{{ selectedProfile.commAddress || '—' }}</div>
+            <div>At/Post: {{ selectedProfile.commAt || '—' }}, {{ selectedProfile.commPost || '—' }}</div>
+            <div>Taluka {{ selectedProfile.commTaluka || '—' }}, District {{ selectedProfile.commDistrict || '—' }}</div>
+            <div>{{ selectedProfile.commState || '—' }}, {{ selectedProfile.commCountry || '—' }} &ndash; <strong>{{ selectedProfile.commPincode || '—' }}</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="vo-card shadow-sm h-100">
+          <h3 class="vo-card-title">
+            <i class="bi bi-buildings" aria-hidden="true"></i>
+            Works / Plant Address
+            @if (selectedProfile.worksSameAsComm) {
+              <span class="badge bg-light text-secondary border ms-auto">Same as Communication</span>
+            }
+          </h3>
+          <div class="vo-addr-box">
+            <div class="fw-semibold text-dark mb-1">{{ selectedProfile.worksAddress || '—' }}</div>
+            <div>At/Post: {{ selectedProfile.worksAt || '—' }}, {{ selectedProfile.worksPost || '—' }}</div>
+            <div>Taluka {{ selectedProfile.worksTaluka || '—' }}, District {{ selectedProfile.worksDistrict || '—' }}</div>
+            <div>{{ selectedProfile.worksState || '—' }}, {{ selectedProfile.worksCountry || '—' }} &ndash; <strong>{{ selectedProfile.worksPincode || '—' }}</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12">
+        <div class="vo-card shadow-sm">
+          <h3 class="vo-card-title">
+            <i class="bi bi-briefcase" aria-hidden="true"></i>
+            Supply Categories, Scope &amp; Authorized Signatory
+          </h3>
+          <div class="d-flex flex-wrap gap-2 mb-3">
+            @if (selectedProfile.isMaterialSupplier) { <span class="vo-code-pill">Material Supplier</span> }
+            @if (selectedProfile.isServiceSupplier) { <span class="vo-code-pill">Service Supplier</span> }
+            @if (selectedProfile.isManufacturer) { <span class="vo-code-pill">Manufacturer</span> }
+            @if (selectedProfile.isAuthorizedDealer) { <span class="vo-code-pill">Authorized Dealer</span> }
+          </div>
+          <div class="vo-rows">
+            <div class="vo-row">
+              <span class="vo-row-k">Scope of Supply</span>
+              <span class="vo-row-v">{{ selectedProfile.scopeOfSupply || '—' }}</span>
+            </div>
+            <div class="vo-row">
+              <span class="vo-row-k">Scope of Services</span>
+              <span class="vo-row-v">{{ selectedProfile.scopeOfServices || '—' }}</span>
+            </div>
+            <div class="vo-row">
+              <span class="vo-row-k">Authorized Signatory</span>
+              <span class="vo-row-v">{{ selectedProfile.authorizedSignatoryName || '—' }} ({{ selectedProfile.authorizedSignatoryDesignation || '—' }})</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ROW 3: KYC DOCUMENTS -->
+    <section class="vo-card shadow-sm mb-3" id="vo-docs-section">
+      <h3 class="vo-card-title">
+        <i class="bi bi-paperclip" aria-hidden="true"></i>
+        Uploaded KYC Documents ({{ selectedProfile.documents.length }})
+      </h3>
+      <div class="row g-3">
+        @for (doc of selectedProfile.documents; track doc.documentId) {
+          <div class="col-md-6">
+            <div class="vo-doc-card">
+              <div class="d-flex align-items-center gap-3 min-width-0">
+                <div class="vo-doc-icon" [class.img]="!isPdfDoc(doc.mimeType)">
+                  <i class="bi" [class.bi-file-earmark-pdf]="isPdfDoc(doc.mimeType)" [class.bi-file-earmark-image]="!isPdfDoc(doc.mimeType)" aria-hidden="true"></i>
+                </div>
+                <div class="min-width-0">
+                  <div class="fw-semibold text-dark text-truncate" style="font-size: 15px;">
+                    {{ docLabel(doc.documentType) }}
+                    @if (getDocChangeType(doc.documentType); as changeTag) {
+                      <span class="badge bg-warning text-dark ms-1">{{ changeTag }}</span>
+                    }
+                  </div>
+                  <div class="small text-muted text-truncate">{{ doc.originalFileName }}</div>
+                  <div class="small text-muted">
+                    {{ formatFileSize(doc.fileSize) }} &bull; {{ doc.uploadedAt | date:'dd MMM yyyy' }}
+                    @if (doc.expiryStatus === 'EXPIRED') {
+                      <span class="badge bg-danger ms-1">Expired ({{ doc.expiryDate }})</span>
+                    } @else if (doc.expiryStatus === 'EXPIRING_SOON') {
+                      <span class="badge bg-warning text-dark ms-1">Expiring in {{ doc.daysToExpiry }}d</span>
+                    } @else if (doc.expiryDate) {
+                      <span class="text-success ms-1">&bull; Valid till {{ doc.expiryDate }}</span>
+                    }
+                  </div>
+                </div>
+              </div>
+              <button type="button" class="btn btn-outline-primary flex-shrink-0" (click)="downloadDoc(doc)">
+                <i class="bi bi-eye me-1" aria-hidden="true"></i>
+                View
+              </button>
+            </div>
+          </div>
+        } @empty {
+          <div class="col-12 text-center py-4 text-muted">No supporting documents uploaded yet.</div>
+        }
+      </div>
+    </section>
+
+    <!-- ROW 4: SPACIOUS OFFICE USE & DECISION SECTION -->
+    <section id="vo-decision-section" class="mb-3">
+      @if (selectedProfile.approvalStatus === 'PENDING_APPROVAL') {
+        @if (selectedProfile.reopenRequestStatus === 'PENDING') {
+          <div class="vo-card shadow-sm border-warning">
+            <h3 class="vo-card-title">
+              <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+              Approval Paused — Pending Reopen Request
+            </h3>
+            <p class="mb-0 text-muted" style="font-size: 14.5px;">
+              This vendor has requested to reopen their profile for edits. Please approve or decline their reopen request at the top of this page before making an approval or rejection decision.
+            </p>
+          </div>
+        } @else {
+          @let isQuickUpdateApprove = selectedProfile.recentChanges?.isPreviouslyApprovedUpdate;
+          <div class="vo-decision-card shadow-sm">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3 pb-3 border-bottom">
+              <div>
+                <h3 class="mb-1 fw-bold" style="font-size: 17px;">
+                  {{ isQuickUpdateApprove ? 'Review & Approve Updated Details' : 'Admin Verification & Decision' }}
+                </h3>
+                <p class="mb-0 text-muted" style="font-size: 14px;">
+                  @if (isQuickUpdateApprove) {
+                    Prior plant inspection is already verified ({{ selectedProfile.vendorCode }}). Review the changed fields above and approve or reject this update.
+                  } @else {
+                    Choose whether to approve this vendor (assigning a permanent VND code) or return it for corrections.
+                  }
+                </p>
+              </div>
+              <div class="vo-mode-switch" role="group" aria-label="Decision mode">
+                <button
+                  type="button"
+                  class="vo-mode-btn"
+                  [class.active-approve]="decisionMode === 'approve'"
+                  (click)="decisionMode = 'approve'"
+                >
+                  <i class="bi bi-check2-circle me-1" aria-hidden="true"></i>
+                  {{ isQuickUpdateApprove ? 'Approve Update' : 'Approve Vendor' }}
+                </button>
+                <button
+                  type="button"
+                  class="vo-mode-btn"
+                  [class.active-reject]="decisionMode === 'reject'"
+                  (click)="decisionMode = 'reject'"
+                >
+                  <i class="bi bi-x-circle me-1" aria-hidden="true"></i>
+                  {{ isQuickUpdateApprove ? 'Return for Fixes' : 'Reject Application' }}
+                </button>
+              </div>
+            </div>
+
+            @if (decisionMode === 'approve') {
+              @if (isQuickUpdateApprove && !showFullOfficeFields) {
+                <div class="p-3 rounded-3 bg-light border mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2" style="font-size: 14px;">
+                  <div>
+                    <strong>Verified Inspection On File:</strong>
+                    {{ selectedProfile.officeUse.visitDetails }} &bull;
+                    Officer: {{ selectedProfile.officeUse.visitingOfficerName }} ({{ selectedProfile.officeUse.visitDate }})
+                  </div>
+                  <button type="button" class="btn btn-sm btn-outline-secondary" (click)="showFullOfficeFields = true">
+                    Edit Inspection Info
+                  </button>
+                </div>
+                <div>
+                  <label class="form-label">Verification Remarks for Updated Changes *</label>
+                  <textarea
+                    class="form-control"
+                    rows="2"
+                    [(ngModel)]="officeForm.adminRemarks"
+                    placeholder="e.g. Verified updated bank details / GST certificate and approved changes"
+                  ></textarea>
+                </div>
+              } @else {
+                <div class="row g-3">
+                  <div class="col-md-8">
+                    <label class="form-label">Inspection / Visit Details *</label>
+                    <input type="text" class="form-control" [(ngModel)]="officeForm.visitDetails" placeholder="e.g. Verified plant, GSTIN, PAN, and bank details" />
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label">Visit Date *</label>
+                    <input type="date" class="form-control" [(ngModel)]="officeForm.visitDate" />
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label">Visiting Officer Name *</label>
+                    <input type="text" class="form-control" [(ngModel)]="officeForm.visitingOfficerName" placeholder="Officer full name" />
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label">Officer Sign-Off *</label>
+                    <input type="text" class="form-control" [(ngModel)]="officeForm.visitingOfficerSignature" placeholder="Officer sign-off" />
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label">Approval Date *</label>
+                    <input type="date" class="form-control" [(ngModel)]="officeForm.approvalDate" />
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label">Admin Remarks *</label>
+                    <textarea class="form-control" rows="2" [(ngModel)]="officeForm.adminRemarks" placeholder="Final verification remarks"></textarea>
+                  </div>
+                </div>
+              }
+
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mt-4 pt-3 border-top">
+                <span class="text-muted" style="font-size: 14px;">
+                  @if (isQuickUpdateApprove) {
+                    Approving restores PE/WE quotation access for <strong>{{ selectedProfile.vendorCode }}</strong> with these updated changes.
+                  } @else if (!selectedProfile.vendorCode) {
+                    Approving assigns a permanent <strong>VND-XXXXX</strong> Vendor Code and activates quotation access.
+                  } @else {
+                    Approving activates this supplier and enables PE/WE quotation access.
+                  }
+                </span>
+                <button type="button" class="btn btn-success px-4 py-2 fw-semibold" [disabled]="actionBusy" (click)="approveSelected()">
+                  <i class="bi bi-check2-circle me-2" aria-hidden="true"></i>
+                  {{ actionBusy ? 'Approving...' : (isQuickUpdateApprove ? 'Approve Updated Changes' : (selectedProfile.vendorCode ? 'Approve & Activate Vendor' : 'Approve & Assign VND Code')) }}
+                </button>
+              </div>
+            } @else {
+              <div>
+                <label class="form-label">Quick-Select Common Reason</label>
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                  @for (preset of quickRejectReasons; track preset) {
+                    <button type="button" class="vo-chip-btn" (click)="useQuickRejectReason(preset)">
+                      + {{ preset }}
+                    </button>
+                  }
+                </div>
+
+                <label class="form-label">Rejection Reason (Sent to Vendor) *</label>
+                <textarea
+                  class="form-control"
+                  rows="3"
+                  [(ngModel)]="rejectionReason"
+                  placeholder="Explain clearly what needs correction so the vendor can fix and resubmit..."
+                ></textarea>
+
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mt-4 pt-3 border-top">
+                  <span class="text-muted" style="font-size: 14px;">
+                    The vendor will see this reason on their portal, edit their profile/documents, and resubmit.
+                  </span>
+                  <button type="button" class="btn btn-danger px-4 py-2 fw-semibold" [disabled]="actionBusy" (click)="rejectSelected()">
+                    <i class="bi bi-x-circle me-2" aria-hidden="true"></i>
+                    {{ actionBusy ? 'Rejecting...' : 'Confirm Rejection' }}
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      } @else if (selectedProfile.approvalStatus === 'APPROVED') {
+        <div class="vo-card shadow-sm">
+          <h3 class="vo-card-title">
+            <i class="bi bi-unlock" aria-hidden="true"></i>
+            Approval Summary &amp; Reopen Control
+          </h3>
+          <div class="vo-rows mb-3 pb-2 border-bottom">
+            <div class="vo-row">
+              <span class="vo-row-k">Visiting Officer</span>
+              <span class="vo-row-v">{{ selectedProfile.officeUse.visitingOfficerName || '—' }}</span>
+            </div>
+            <div class="vo-row">
+              <span class="vo-row-k">Visit / Approval Date</span>
+              <span class="vo-row-v">{{ selectedProfile.officeUse.visitDate || '—' }} / {{ selectedProfile.officeUse.approvalDate || '—' }}</span>
+            </div>
+            <div class="vo-row">
+              <span class="vo-row-k">Admin Remarks</span>
+              <span class="vo-row-v">{{ selectedProfile.officeUse.adminRemarks || '—' }}</span>
+            </div>
+          </div>
+          <div class="row g-2 align-items-end">
+            <div class="col-md-9">
+              <label class="form-label fw-semibold" style="font-size: 14px;">Mandatory Reopen Reason *</label>
+              <input type="text" class="form-control" [(ngModel)]="reopenReason" placeholder="Reason for reopening profile for update..." />
+            </div>
+            <div class="col-md-3">
+              <button type="button" class="btn btn-warning w-100 py-2 fw-semibold" [disabled]="actionBusy" (click)="reopenSelected()">
+                Reopen for Update
+              </button>
+            </div>
+          </div>
+        </div>
+      } @else {
+        <div class="vo-card shadow-sm">
+          <h3 class="vo-card-title">
+            <i class="bi bi-info-circle" aria-hidden="true"></i>
+            Application Status
+          </h3>
+          <p class="mb-2 text-muted" style="font-size: 15px;">
+            Approval and rejection actions become available once the vendor submits their profile (<strong>Pending Approval</strong>).
+          </p>
+          @if (selectedProfile.rejectionReason) {
+            <div class="alert alert-danger py-2 px-3 mb-0" style="font-size: 14.5px;">
+              <strong>Last Rejection Reason:</strong> {{ selectedProfile.rejectionReason }}
+            </div>
+          }
+        </div>
+      }
+    </section>
+
+    <!-- COLLAPSIBLE AUDIT HISTORY -->
+    @if (showHistory) {
+      <section class="vo-card shadow-sm mb-3">
+        <h3 class="vo-card-title">
+          <i class="bi bi-clock-history" aria-hidden="true"></i>
+          Profile Activity &amp; Audit Timeline
+        </h3>
+        <div class="vo-timeline">
+          @for (h of selectedProfile.history; track h.historyId) {
+            <div class="vo-timeline-item">
+              <div>
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                  <span class="vo-code-pill">{{ actionLabel(h.action) }}</span>
+                  <span class="fw-medium text-dark">{{ h.fromStatus || 'START' }} &rarr; {{ h.toStatus }}</span>
+                  <span class="text-muted">v{{ h.profileVersion }}</span>
+                </div>
+                <div class="text-muted mt-1">{{ h.reason || 'No remarks recorded' }}</div>
+              </div>
+              <div class="text-end text-muted">
+                <div class="fw-semibold text-dark">{{ h.actedByName || h.actedByUsername || 'System' }}</div>
+                <div>{{ h.actedAt | date:'dd MMM yyyy, HH:mm' }}</div>
+              </div>
+            </div>
+          } @empty {
+            <div class="text-center py-4 text-muted">No activity history recorded yet.</div>
+          }
+        </div>
+      </section>
+
+      <section class="vo-card shadow-sm mb-3">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <h3 class="vo-card-title mb-0">
+            <i class="bi bi-journal-text" aria-hidden="true"></i>
+            Timestamped Field &amp; Document Change Log ({{ selectedProfile.changeLogs?.length || 0 }})
+          </h3>
+          @if ((selectedProfile.changeLogs?.length || 0) > 0) {
+            <button type="button" class="btn btn-sm btn-outline-primary fw-semibold" (click)="exportChangeLogsCsv()">
+              <i class="bi bi-download me-1" aria-hidden="true"></i>
+              Export CSV
+            </button>
+          }
+        </div>
+        @if ((selectedProfile.changeLogs?.length || 0) > 0) {
+          <div class="table-responsive">
+            <table class="table table-sm table-bordered align-middle mb-0" style="font-size: 13.5px;">
+              <thead class="table-light">
+                <tr>
+                  <th>Date &amp; Time</th>
+                  <th>Field / Document</th>
+                  <th>Previous Value</th>
+                  <th>New Value</th>
+                  <th>Action / Ver.</th>
+                  <th>Changed By</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (c of selectedProfile.changeLogs; track c.changeId) {
+                  <tr>
+                    <td class="text-nowrap">{{ c.changedAt | date:'dd MMM yyyy, HH:mm' }}</td>
+                    <td class="fw-semibold text-dark">
+                      <span class="badge bg-light text-dark border me-1">{{ c.changeCategory }}</span>
+                      {{ c.fieldLabel }}
+                    </td>
+                    <td class="text-muted">{{ c.previousValue || '—' }}</td>
+                    <td class="fw-semibold text-success">{{ c.newValue || '—' }}</td>
+                    <td>{{ actionLabel(c.changeSource) }} (v{{ c.profileVersion }})</td>
+                    <td>{{ c.changedByName || c.changedByUsername || 'Vendor' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <div class="text-center py-3 text-muted">No field or document edits recorded yet.</div>
+        }
+      </section>
+    }
+  }
+
+  <!-- CREATE VENDOR MODAL -->
+  @if (showCreateModal) {
+    <div class="modal d-block vo-backdrop vo-modal" tabindex="-1" role="dialog">
+      <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-3 overflow-hidden">
+          <div class="modal-header bg-light border-bottom px-4 py-3">
+            <div>
+              <span class="modal-eyebrow d-block">Vendor Onboarding</span>
+              <h5 class="modal-title fw-semibold mb-0">Initiate Vendor Account</h5>
+            </div>
+            <button type="button" class="btn-close" aria-label="Close" (click)="closeCreateModal()"></button>
+          </div>
+          <div class="modal-body p-4">
+            @if (createError) {
+              <div class="alert alert-danger py-2 small rounded-3">{{ createError }}</div>
+            }
+
+            @if (createdAccount) {
+              <div class="vo-credential-box mb-3">
+                <div class="fw-semibold fs-6 mb-2">
+                  <i class="bi bi-check-circle-fill text-success me-2" aria-hidden="true"></i>
+                  Vendor Account Created Successfully
+                </div>
+                <div class="vo-cred-row">
+                  <span class="text-muted">Vendor Code</span>
+                  <span class="vo-cred-code">{{ createdAccount.vendorCode }}</span>
+                </div>
+                <div class="vo-cred-row">
+                  <span class="text-muted">Login Username</span>
+                  <span class="vo-cred-code">{{ createdAccount.username }}</span>
+                </div>
+                <div class="vo-cred-row">
+                  <span class="text-muted">Temporary Password</span>
+                  <code class="vo-cred-code">{{ createdAccount.temporaryPassword }}</code>
+                </div>
+                <div class="small mt-2 text-muted">
+                  Email Delivery: <strong>{{ createdAccount.emailSent ? 'Sent via SMTP' : 'Skipped (SMTP not configured)' }}</strong>
+                </div>
+              </div>
+              <button type="button" class="btn btn-sm btn-outline-primary" (click)="copyCreatedCredentials()">
+                <i class="bi bi-clipboard me-1" aria-hidden="true"></i>
+                {{ copiedCredentials ? 'Copied!' : 'Copy Credentials' }}
+              </button>
+            } @else {
+              <p class="text-muted mb-3" style="font-size: 14.5px;">
+                Create a vendor login with an auto-generated <strong>VND-XXXX</strong> code and temporary password. The vendor will be prompted to change their password on first login.
+              </p>
+              <div class="row g-3">
+                <div class="col-12">
+                  <label class="form-label">Vendor / Company Name *</label>
+                  <input type="text" class="form-control" [(ngModel)]="createForm.vendorName" [disabled]="creating" placeholder="e.g. ABC Precision Engineering Pvt. Ltd." />
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Contact First Name</label>
+                  <input type="text" class="form-control" [(ngModel)]="createForm.contactFirstName" [disabled]="creating" placeholder="First name" />
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Middle Name</label>
+                  <input type="text" class="form-control" [(ngModel)]="createForm.contactMiddleName" [disabled]="creating" placeholder="Middle name" />
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Last Name</label>
+                  <input type="text" class="form-control" [(ngModel)]="createForm.contactLastName" [disabled]="creating" placeholder="Last name" />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Primary Email *</label>
+                  <input type="email" class="form-control" [(ngModel)]="createForm.email1" [disabled]="creating" placeholder="vendor@company.com" />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Mobile 1</label>
+                  <input type="text" class="form-control" [(ngModel)]="createForm.mobile1" [disabled]="creating" placeholder="10-digit mobile number" />
+                </div>
+              </div>
+            }
+          </div>
+          <div class="modal-footer bg-light border-top px-4 py-3">
+            @if (createdAccount) {
+              <button type="button" class="btn btn-primary" (click)="closeCreateModal()">Done</button>
+            } @else {
+              <button type="button" class="btn btn-outline-secondary" [disabled]="creating" (click)="closeCreateModal()">Cancel</button>
+              <button type="button" class="btn primary-button" [disabled]="creating" (click)="createVendorAccount()">
+                {{ creating ? 'Creating...' : 'Create Account & Generate Credentials' }}
+              </button>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>

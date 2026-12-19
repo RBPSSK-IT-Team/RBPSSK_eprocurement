@@ -1,0 +1,931 @@
+<div class="vendor-profile-page">
+  <section class="page-header d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+    <div class="page-header-content">
+      <div class="breadcrumb">
+        <span>Vendor Portal</span>
+        <span class="breadcrumb-separator">/</span>
+        <strong>Registration Profile</strong>
+      </div>
+      <h1>Vendor Registration Profile</h1>
+      <p>
+        @if (profile) {
+          @if (profile.vendorCode) {
+            <span class="vp-code-chip me-2">{{ profile.vendorCode }}</span>
+          } @else if (profile.registrationCode) {
+            <span class="vp-code-chip me-2">App ID: {{ profile.registrationCode }}</span>
+          }
+          <span class="text-muted">Version {{ profile.profileVersion }}</span>
+        } @else {
+          Complete your organization, statutory, banking, and supporting document details.
+        }
+      </p>
+    </div>
+
+    @if (profile) {
+      <span class="status-pill" [attr.data-status]="profile.approvalStatus">
+        {{ statusLabel(profile.approvalStatus) }}
+      </span>
+    }
+  </section>
+
+  @if (errorMessage) {
+    <div class="alert alert-danger border-0 shadow-sm rounded-3 mb-3" role="alert">
+      <i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>
+      {{ errorMessage }}
+    </div>
+  }
+
+  @if (successMessage) {
+    <div class="alert alert-success border-0 shadow-sm rounded-3 mb-3" role="status">
+      <i class="bi bi-check-circle-fill me-2" aria-hidden="true"></i>
+      {{ successMessage }}
+    </div>
+  }
+
+  @if (profile?.approvalStatus === 'REJECTED' && profile?.rejectionReason) {
+    <div class="alert alert-danger border-0 shadow-sm rounded-3 mb-3">
+      <strong>Rejection Reason:</strong> {{ profile?.rejectionReason }}
+      <div class="small mt-1">Please update the required information or documents and resubmit for approval.</div>
+    </div>
+  }
+
+  @if (profile?.approvalStatus === 'REOPENED' && profile?.reopenReason) {
+    <div class="alert alert-warning border-0 shadow-sm rounded-3 mb-3">
+      <strong>Reopened for Update:</strong> {{ profile?.reopenReason }}
+      <div class="small mt-1">Quotation access is paused until you update and receive re-approval.</div>
+    </div>
+  }
+
+  @if (isLockedPending) {
+    <div class="alert alert-info border-0 shadow-sm rounded-3 mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+      <div>
+        <i class="bi bi-lock-fill me-2" aria-hidden="true"></i>
+        Your profile has been submitted and is currently locked for Purchase Admin review.
+      </div>
+      @if (canRequestReopen && !showReopenRequestBox) {
+        <button type="button" class="btn btn-sm btn-outline-primary fw-semibold" (click)="openReopenRequestBox()">
+          <i class="bi bi-unlock me-1" aria-hidden="true"></i>
+          Request Reopen to Edit
+        </button>
+      }
+    </div>
+  }
+
+  @if (isApproved) {
+    <div class="alert alert-success border-0 shadow-sm rounded-3 mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+      <div>
+        <i class="bi bi-shield-check me-2" aria-hidden="true"></i>
+        Your profile is approved. Purchase Enquiry and Work Enquiry quotations are enabled.
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-sm btn-success fw-semibold" [disabled]="downloadingCertificate" (click)="downloadCertificatePdf()">
+          <i class="bi bi-file-earmark-pdf me-1" aria-hidden="true"></i>
+          {{ downloadingCertificate ? 'Preparing PDF...' : 'Download Certificate PDF' }}
+        </button>
+        @if (canRequestReopen && !showReopenRequestBox) {
+          <button type="button" class="btn btn-sm btn-outline-success fw-semibold" (click)="openReopenRequestBox()">
+            <i class="bi bi-pencil-square me-1" aria-hidden="true"></i>
+            Request Reopen to Update Info
+          </button>
+        }
+      </div>
+    </div>
+  }
+
+  @if (expiringDocs.length > 0) {
+    <div class="alert alert-danger border-0 shadow-sm rounded-3 mb-3">
+      <div class="fw-semibold mb-1">
+        <i class="bi bi-calendar-x me-2" aria-hidden="true"></i>
+        Document Validity Alert ({{ expiringDocs.length }} Document{{ expiringDocs.length > 1 ? 's' : '' }})
+      </div>
+      <div class="small">
+        @for (ed of expiringDocs; track ed.documentId; let last = $last) {
+          <span>
+            <strong>{{ ed.documentType }}</strong>
+            ({{ ed.expiryStatus === 'EXPIRED' ? 'Expired on ' + ed.expiryDate : 'Expiring in ' + ed.daysToExpiry + ' day(s) on ' + ed.expiryDate }}){{ last ? '' : ', ' }}
+          </span>
+        }
+        @if (isApproved && canRequestReopen) {
+          <span class="ms-1">— Click <strong>Request Reopen to Update Info</strong> to upload renewed documents.</span>
+        }
+      </div>
+    </div>
+  }
+
+  @if (hasPendingReopenRequest) {
+    <div class="alert alert-warning border-0 shadow-sm rounded-3 mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+      <div>
+        <div class="fw-semibold mb-1">
+          <i class="bi bi-hourglass-split me-2" aria-hidden="true"></i>
+          Reopen Request Pending Admin Approval
+        </div>
+        <div class="small">
+          <strong>Requested Reason:</strong> {{ profile?.reopenRequestReason }}
+          @if (profile?.reopenRequestedAt) {
+            <span class="text-muted ms-2">({{ profile?.reopenRequestedAt | date:'dd MMM yyyy, HH:mm' }})</span>
+          }
+        </div>
+      </div>
+      <button type="button" class="btn btn-sm btn-outline-dark fw-semibold" [disabled]="withdrawingReopen" (click)="withdrawReopenRequest()">
+        <i class="bi bi-x-circle me-1" aria-hidden="true"></i>
+        {{ withdrawingReopen ? 'Withdrawing...' : 'Withdraw Request' }}
+      </button>
+    </div>
+  } @else if (profile?.reopenRequestStatus === 'REJECTED' && profile?.reopenRequestReviewNote && (isLockedPending || isApproved)) {
+    <div class="alert alert-secondary border-0 shadow-sm rounded-3 mb-3">
+      <div class="fw-semibold">
+        <i class="bi bi-info-circle me-2" aria-hidden="true"></i>
+        Previous Reopen Request Declined
+      </div>
+      <div class="small mt-1">
+        <strong>Admin Remark:</strong> {{ profile?.reopenRequestReviewNote }}
+      </div>
+    </div>
+  }
+
+  @if (showReopenRequestBox && canRequestReopen) {
+    <section class="card border-0 shadow-sm rounded-3 mb-3 p-3 bg-white">
+      <h2 class="h6 fw-bold mb-1">
+        <i class="bi bi-unlock me-2 text-primary" aria-hidden="true"></i>
+        Request Profile Reopen for Edit / Update
+      </h2>
+      <p class="small text-muted mb-2">
+        Specify which details or KYC documents you need to update. Once Purchase Admin approves, your profile will unlock for editing and resubmission.
+      </p>
+      <textarea
+        class="form-control mb-2"
+        rows="3"
+        [(ngModel)]="reopenRequestReason"
+        [disabled]="requestingReopen"
+        placeholder="e.g. Need to update bank account number and upload revised GST certificate..."
+      ></textarea>
+      <div class="d-flex flex-wrap justify-content-end gap-2">
+        <button type="button" class="btn btn-outline-secondary btn-sm" [disabled]="requestingReopen" (click)="cancelReopenRequest()">
+          Cancel
+        </button>
+        <button type="button" class="btn btn-primary btn-sm px-3" [disabled]="requestingReopen" (click)="submitReopenRequest()">
+          {{ requestingReopen ? 'Submitting Request...' : 'Submit Reopen Request' }}
+        </button>
+      </div>
+    </section>
+  }
+
+  @if (loading) {
+    <div class="loading-card card border-0 shadow-sm rounded-3">
+      <div class="loading-spinner"></div>
+      <span>Loading vendor profile...</span>
+    </div>
+  } @else if (profile) {
+    <!-- =========================================================
+         PROGRESS BAR & 5-STEP WIZARD STEPPER
+    ========================================================== -->
+    @let progress = overallProgress;
+    <section class="vp-wizard-card shadow-sm mb-3" aria-label="Onboarding progress">
+      <div class="vp-progress-head">
+        <div>
+          <div class="vp-progress-title">Onboarding Completion</div>
+          <div class="vp-progress-meta">
+            {{ progress.completed }} of {{ progress.total }} mandatory requirements completed across 5 steps
+          </div>
+        </div>
+        <span class="vp-progress-pct" [class.complete]="progress.percent === 100">
+          @if (progress.percent === 100) {
+            <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+          }
+          <span>{{ progress.percent }}% Complete</span>
+        </span>
+      </div>
+
+      <div
+        class="vp-progress-track"
+        role="progressbar"
+        [attr.aria-valuenow]="progress.percent"
+        aria-valuemin="0"
+        aria-valuemax="100"
+      >
+        <div
+          class="vp-progress-fill"
+          [class.complete]="progress.percent === 100"
+          [style.width.%]="progress.percent"
+        ></div>
+      </div>
+
+      <div class="vp-stepper" role="tablist" aria-label="Registration steps">
+        @for (s of wizardSteps; track s.id) {
+          @let sp = getStepProgress(s.id);
+          <button
+            type="button"
+            role="tab"
+            class="vp-step-tab"
+            [class.active]="currentStep === s.id"
+            [class.done]="sp.isComplete"
+            [attr.aria-selected]="currentStep === s.id"
+            (click)="goToStep(s.id)"
+          >
+            <span class="vp-step-circle">
+              @if (sp.isComplete) {
+                <i class="bi bi-check-lg" aria-hidden="true"></i>
+              } @else {
+                {{ s.id }}
+              }
+            </span>
+            <span class="vp-step-label">
+              <span class="vp-step-name">{{ s.title }}</span>
+              <span class="vp-step-count">
+                @if (sp.isComplete) {
+                  Completed ({{ sp.percent }}%)
+                } @else {
+                  {{ sp.completed }}/{{ sp.total }} done
+                }
+              </span>
+            </span>
+          </button>
+        }
+      </div>
+    </section>
+
+    <form (ngSubmit)="submitForApproval()" (input)="onFormInteraction($event)" (change)="onFormInteraction($event)" novalidate>
+      <!-- =========================================================
+           STEP 1: BUSINESS & ADDRESSES
+      ========================================================== -->
+      @if (currentStep === 1) {
+        <section class="card border-0 shadow-sm rounded-3 mb-3 vp-card">
+          <div class="card-header vp-card-header">
+            <div class="vp-section-title">
+              <span class="vp-step-badge">01</span>
+              <div>
+                <h2 class="vp-section-heading">Organization Details</h2>
+                <p class="vp-section-sub">Registered legal entity name, industry classification, and incorporation year.</p>
+              </div>
+            </div>
+          </div>
+          <div class="card-body vp-card-body row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Vendor / Company Name *</label>
+              <input type="text" class="form-control" name="vendorName" [(ngModel)]="form.vendorName" [disabled]="!isEditable" required />
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Industry Type *</label>
+              <select class="form-select" name="industryType" [(ngModel)]="form.industryType" [disabled]="!isEditable">
+                <option value="">Select Industry Type</option>
+                <option value="PRIVATE">Private</option>
+                <option value="CO_OPERATIVE">Co-operative</option>
+                <option value="PUBLIC_LTD">Public Ltd.</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Year of Establishment *</label>
+              <input type="number" class="form-control" name="yearOfEstablishment" [(ngModel)]="form.yearOfEstablishment" placeholder="e.g. 2012" [disabled]="!isEditable" />
+            </div>
+          </div>
+        </section>
+
+        <section class="card border-0 shadow-sm rounded-3 mb-3 vp-card">
+          <div class="card-header vp-card-header">
+            <div class="vp-section-title">
+              <span class="vp-step-badge">02</span>
+              <div>
+                <h2 class="vp-section-heading">Communication Address</h2>
+                <p class="vp-section-sub">Primary correspondence and billing address details.</p>
+              </div>
+            </div>
+          </div>
+          <div class="card-body vp-card-body row g-3">
+            <div class="col-12">
+              <label class="form-label">Address *</label>
+              <textarea class="form-control" rows="2" name="commAddress" [(ngModel)]="form.commAddress" (ngModelChange)="syncWorksFromComm()" [disabled]="!isEditable"></textarea>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">At *</label>
+              <input type="text" class="form-control" name="commAt" [(ngModel)]="form.commAt" (ngModelChange)="syncWorksFromComm()" [disabled]="!isEditable" />
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Post *</label>
+              <input type="text" class="form-control" name="commPost" [(ngModel)]="form.commPost" (ngModelChange)="syncWorksFromComm()" [disabled]="!isEditable" />
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Taluka *</label>
+              <input type="text" class="form-control" name="commTaluka" [(ngModel)]="form.commTaluka" (ngModelChange)="syncWorksFromComm()" [disabled]="!isEditable" />
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">District *</label>
+              <input type="text" class="form-control" name="commDistrict" [(ngModel)]="form.commDistrict" (ngModelChange)="syncWorksFromComm()" [disabled]="!isEditable" />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">State *</label>
+              <input type="text" class="form-control" name="commState" [(ngModel)]="form.commState" (ngModelChange)="syncWorksFromComm()" [disabled]="!isEditable" />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Country *</label>
+              <input type="text" class="form-control" name="commCountry" [(ngModel)]="form.commCountry" (ngModelChange)="syncWorksFromComm()" [disabled]="!isEditable" />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">PIN Code *</label>
+              <input type="text" class="form-control" name="commPincode" [(ngModel)]="form.commPincode" (ngModelChange)="syncWorksFromComm()" maxlength="6" [disabled]="!isEditable" />
+            </div>
+          </div>
+        </section>
+
+        <section class="card border-0 shadow-sm rounded-3 mb-3 vp-card">
+          <div class="card-header vp-card-header">
+            <div class="vp-section-title">
+              <span class="vp-step-badge">03</span>
+              <div>
+                <h2 class="vp-section-heading">Works Address</h2>
+                <p class="vp-section-sub">Plant, workshop, or manufacturing unit address details.</p>
+              </div>
+            </div>
+            <div class="form-check mb-0">
+              <input class="form-check-input" type="checkbox" id="worksSame" name="worksSameAsComm" [(ngModel)]="form.worksSameAsComm" (change)="onWorksSameToggle()" [disabled]="!isEditable" />
+              <label class="form-check-label small fw-medium" for="worksSame">Same as Communication Address</label>
+            </div>
+          </div>
+          <div class="card-body vp-card-body row g-3">
+            <div class="col-12">
+              <label class="form-label">Works Address *</label>
+              <textarea class="form-control" rows="2" name="worksAddress" [(ngModel)]="form.worksAddress" [disabled]="!isEditable || form.worksSameAsComm"></textarea>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">At *</label>
+              <input type="text" class="form-control" name="worksAt" [(ngModel)]="form.worksAt" [disabled]="!isEditable || form.worksSameAsComm" />
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Post *</label>
+              <input type="text" class="form-control" name="worksPost" [(ngModel)]="form.worksPost" [disabled]="!isEditable || form.worksSameAsComm" />
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Taluka *</label>
+              <input type="text" class="form-control" name="worksTaluka" [(ngModel)]="form.worksTaluka" [disabled]="!isEditable || form.worksSameAsComm" />
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">District *</label>
+              <input type="text" class="form-control" name="worksDistrict" [(ngModel)]="form.worksDistrict" [disabled]="!isEditable || form.worksSameAsComm" />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">State *</label>
+              <input type="text" class="form-control" name="worksState" [(ngModel)]="form.worksState" [disabled]="!isEditable || form.worksSameAsComm" />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Country *</label>
+              <input type="text" class="form-control" name="worksCountry" [(ngModel)]="form.worksCountry" [disabled]="!isEditable || form.worksSameAsComm" />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">PIN Code *</label>
+              <input type="text" class="form-control" name="worksPincode" [(ngModel)]="form.worksPincode" maxlength="6" [disabled]="!isEditable || form.worksSameAsComm" />
+            </div>
+          </div>
+        </section>
+      }
+
+      <!-- =========================================================
+           STEP 2: CONTACT PERSON & TIMINGS
+      ========================================================== -->
+      @if (currentStep === 2) {
+        <section class="card border-0 shadow-sm rounded-3 mb-3 vp-card">
+          <div class="card-header vp-card-header">
+            <div class="vp-section-title">
+              <span class="vp-step-badge">04</span>
+              <div>
+                <h2 class="vp-section-heading">Contact Person &amp; Communication</h2>
+                <p class="vp-section-sub">Authorized representative details, telephone numbers, emails, and office hours.</p>
+              </div>
+            </div>
+          </div>
+          <div class="card-body vp-card-body row g-3">
+            <div class="col-md-3">
+              <label class="form-label">First Name *</label>
+              <input type="text" class="form-control" name="contactFirstName" [(ngModel)]="form.contactFirstName" [disabled]="!isEditable" />
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Middle Name</label>
+              <input type="text" class="form-control" name="contactMiddleName" [(ngModel)]="form.contactMiddleName" [disabled]="!isEditable" />
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Last Name *</label>
+              <input type="text" class="form-control" name="contactLastName" [(ngModel)]="form.contactLastName" [disabled]="!isEditable" />
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Date of Birth <span class="vp-req-star">*</span> <span class="vp-enc-badge"><i class="bi bi-shield-lock" aria-hidden="true"></i> Encrypted</span></label>
+              <input type="date" class="form-control" name="dob" [(ngModel)]="form.dob" [disabled]="!isEditable" />
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label">Mobile 1 *</label>
+              <input type="text" class="form-control" name="mobile1" [(ngModel)]="form.mobile1" [disabled]="!isEditable" />
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Mobile 2</label>
+              <input type="text" class="form-control" name="mobile2" [(ngModel)]="form.mobile2" [disabled]="!isEditable" />
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Landline 1</label>
+              <input type="text" class="form-control" name="landline1" [(ngModel)]="form.landline1" [disabled]="!isEditable" />
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Landline 2</label>
+              <input type="text" class="form-control" name="landline2" [(ngModel)]="form.landline2" [disabled]="!isEditable" />
+            </div>
+
+            <div class="col-md-3">
+              <label class="form-label">Fax</label>
+              <input type="text" class="form-control" name="fax" [(ngModel)]="form.fax" [disabled]="!isEditable" />
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Website</label>
+              <input type="url" class="form-control" name="website" [(ngModel)]="form.website" placeholder="https://" [disabled]="!isEditable" />
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Email 1 *</label>
+              <input type="email" class="form-control" name="email1" [(ngModel)]="form.email1" [disabled]="!isEditable" />
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Email 2</label>
+              <input type="email" class="form-control" name="email2" [(ngModel)]="form.email2" [disabled]="!isEditable" />
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Weekly Off (Optional)</label>
+              <input type="text" class="form-control" name="weeklyOff" [(ngModel)]="form.weeklyOff" placeholder="e.g. Sunday" [disabled]="!isEditable" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Office Working Time (Optional)</label>
+              <input type="text" class="form-control" name="officeWorkingTime" [(ngModel)]="form.officeWorkingTime" placeholder="e.g. 09:30 AM - 06:00 PM" [disabled]="!isEditable" />
+            </div>
+          </div>
+        </section>
+      }
+
+      <!-- =========================================================
+           STEP 3: TAX & BANKING
+      ========================================================== -->
+      @if (currentStep === 3) {
+        <section class="card border-0 shadow-sm rounded-3 mb-3 vp-card">
+          <div class="card-header vp-card-header">
+            <div class="vp-section-title">
+              <span class="vp-step-badge">05</span>
+              <div>
+                <h2 class="vp-section-heading">Statutory &amp; Tax Details</h2>
+                <p class="vp-section-sub">Permanent Account Number (PAN) and GST registration particulars.</p>
+              </div>
+            </div>
+          </div>
+          <div class="card-body vp-card-body row g-3">
+            <div class="col-md-4">
+              <label class="form-label">PAN <span class="vp-req-star">*</span> <span class="vp-enc-badge"><i class="bi bi-shield-lock" aria-hidden="true"></i> Encrypted</span></label>
+              <input type="text" class="form-control text-uppercase" maxlength="10" name="pan" [(ngModel)]="form.pan" placeholder="ABCDE1234F" [disabled]="!isEditable" />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">GST Status *</label>
+              <select class="form-select" name="gstRegistered" [(ngModel)]="form.gstRegistered" [disabled]="!isEditable">
+                <option [ngValue]="true">GST Registered</option>
+                <option [ngValue]="false">Not Registered</option>
+              </select>
+            </div>
+            @if (form.gstRegistered) {
+              <div class="col-md-4">
+                <label class="form-label">GSTIN *</label>
+                <input type="text" class="form-control text-uppercase" maxlength="15" name="gstNumber" [(ngModel)]="form.gstNumber" [disabled]="!isEditable" />
+              </div>
+            } @else {
+              <div class="col-md-4">
+                <label class="form-label">Reason for Not Registered *</label>
+                <input type="text" class="form-control" name="gstNotRegisteredReason" [(ngModel)]="form.gstNotRegisteredReason" [disabled]="!isEditable" />
+              </div>
+            }
+          </div>
+        </section>
+
+        <section class="card border-0 shadow-sm rounded-3 mb-3 vp-card">
+          <div class="card-header vp-card-header">
+            <div class="vp-section-title">
+              <span class="vp-step-badge">06</span>
+              <div>
+                <h2 class="vp-section-heading">Bank Details</h2>
+                <p class="vp-section-sub">Bank account details used for vendor settlement and NEFT/RTGS verification.</p>
+              </div>
+            </div>
+          </div>
+          <div class="card-body vp-card-body row g-3">
+            <div class="col-md-4">
+              <label class="form-label">Bank Name *</label>
+              <input type="text" class="form-control" name="bankName" [(ngModel)]="form.bankName" [disabled]="!isEditable" />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Branch *</label>
+              <input type="text" class="form-control" name="bankBranch" [(ngModel)]="form.bankBranch" [disabled]="!isEditable" />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Account Type *</label>
+              <select class="form-select" name="bankAccountType" [(ngModel)]="form.bankAccountType" [disabled]="!isEditable">
+                <option value="CURRENT">Current</option>
+                <option value="SAVINGS">Savings</option>
+                <option value="CC_OD">Cash Credit / OD</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Account Number <span class="vp-req-star">*</span> <span class="vp-enc-badge"><i class="bi bi-shield-lock" aria-hidden="true"></i> Encrypted</span></label>
+              <input type="text" class="form-control" name="bankAccountNumber" [(ngModel)]="form.bankAccountNumber" [disabled]="!isEditable" />
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">IFSC Code *</label>
+              <input type="text" class="form-control text-uppercase" name="bankIfscCode" [(ngModel)]="form.bankIfscCode" [disabled]="!isEditable" />
+            </div>
+            <div class="col-md-2">
+              <label class="form-label">Branch Code</label>
+              <input type="text" class="form-control" name="bankBranchCode" [(ngModel)]="form.bankBranchCode" [disabled]="!isEditable" />
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">SWIFT Code</label>
+              <input type="text" class="form-control text-uppercase" name="bankSwiftCode" [(ngModel)]="form.bankSwiftCode" [disabled]="!isEditable" />
+            </div>
+          </div>
+        </section>
+      }
+
+      <!-- =========================================================
+           STEP 4: CATEGORIES & SUPPORTING DOCUMENTS
+      ========================================================== -->
+      @if (currentStep === 4) {
+        <section class="card border-0 shadow-sm rounded-3 mb-3 vp-card">
+          <div class="card-header vp-card-header">
+            <div class="vp-section-title">
+              <span class="vp-step-badge">07</span>
+              <div>
+                <h2 class="vp-section-heading">Vendor Categories &amp; Scope</h2>
+                <p class="vp-section-sub">Select one or more supplier classifications and describe items or services offered.</p>
+              </div>
+            </div>
+          </div>
+          <div class="card-body vp-card-body row g-3">
+            <div class="col-md-6">
+              <div class="vp-category-tile" [class.active]="form.isMaterialSupplier">
+                <div class="form-check mb-0">
+                  <input class="form-check-input" type="checkbox" id="catMat" name="isMaterialSupplier" [(ngModel)]="form.isMaterialSupplier" [disabled]="!isEditable" />
+                  <label class="form-check-label fw-semibold" for="catMat">Material Supplier</label>
+                </div>
+                @if (form.isMaterialSupplier) {
+                  <input type="text" class="form-control mt-2" name="materialSupplierDetails" [(ngModel)]="form.materialSupplierDetails" placeholder="Material supplier details" [disabled]="!isEditable" />
+                }
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="vp-category-tile" [class.active]="form.isServiceSupplier">
+                <div class="form-check mb-0">
+                  <input class="form-check-input" type="checkbox" id="catSrv" name="isServiceSupplier" [(ngModel)]="form.isServiceSupplier" [disabled]="!isEditable" />
+                  <label class="form-check-label fw-semibold" for="catSrv">Service Supplier</label>
+                </div>
+                @if (form.isServiceSupplier) {
+                  <input type="text" class="form-control mt-2" name="serviceSupplierDetails" [(ngModel)]="form.serviceSupplierDetails" placeholder="Service supplier details" [disabled]="!isEditable" />
+                }
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="vp-category-tile" [class.active]="form.isManufacturer">
+                <div class="form-check mb-0">
+                  <input class="form-check-input" type="checkbox" id="catMfg" name="isManufacturer" [(ngModel)]="form.isManufacturer" [disabled]="!isEditable" />
+                  <label class="form-check-label fw-semibold" for="catMfg">Manufacturer</label>
+                </div>
+                @if (form.isManufacturer) {
+                  <input type="text" class="form-control mt-2" name="manufacturerDetails" [(ngModel)]="form.manufacturerDetails" placeholder="Manufacturer plant / capacity details" [disabled]="!isEditable" />
+                }
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="vp-category-tile" [class.active]="form.isAuthorizedDealer">
+                <div class="form-check mb-0">
+                  <input class="form-check-input" type="checkbox" id="catAuth" name="isAuthorizedDealer" [(ngModel)]="form.isAuthorizedDealer" [disabled]="!isEditable" />
+                  <label class="form-check-label fw-semibold" for="catAuth">Authorized Dealer</label>
+                </div>
+                @if (form.isAuthorizedDealer) {
+                  <input type="text" class="form-control mt-2" name="authorizedDealerDetails" [(ngModel)]="form.authorizedDealerDetails" placeholder="Principal brand / authorization details *" [disabled]="!isEditable" />
+                }
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Scope of Supply</label>
+              <textarea class="form-control" rows="2" name="scopeOfSupply" [(ngModel)]="form.scopeOfSupply" [disabled]="!isEditable"></textarea>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Scope of Services</label>
+              <textarea class="form-control" rows="2" name="scopeOfServices" [(ngModel)]="form.scopeOfServices" [disabled]="!isEditable"></textarea>
+            </div>
+          </div>
+        </section>
+
+        <section class="card border-0 shadow-sm rounded-3 mb-3 vp-card">
+          <div class="card-header vp-card-header">
+            <div class="vp-section-title">
+              <span class="vp-step-badge">08</span>
+              <div>
+                <h2 class="vp-section-heading">Supporting Documents</h2>
+                <p class="vp-section-sub">Upload clear PDF, JPG, or PNG copies (maximum 5 MB per file).</p>
+              </div>
+            </div>
+            <span class="badge bg-light text-secondary border">PDF &bull; JPG &bull; PNG &bull; Max 5 MB</span>
+          </div>
+          <div class="card-body vp-card-body">
+            @if (docErrorMessage) {
+              <div class="alert alert-danger border-0 shadow-sm rounded-3 mb-3" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>
+                {{ docErrorMessage }}
+              </div>
+            }
+            @if (docSuccessMessage) {
+              <div class="alert alert-success border-0 shadow-sm rounded-3 mb-3" role="status">
+                <i class="bi bi-check-circle-fill me-2" aria-hidden="true"></i>
+                {{ docSuccessMessage }}
+              </div>
+            }
+            <div class="table-responsive">
+              <table class="table align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th>Document Type</th>
+                    <th>Requirement</th>
+                    <th>Uploaded File</th>
+                    <th>Valid Until (Optional)</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (opt of documentOptions; track opt.type) {
+                    @let doc = getDocByType(opt.type);
+                    <tr>
+                      <td class="fw-medium">{{ opt.label }}</td>
+                      <td>
+                        @if (isDocRequired(opt.type)) {
+                          <span class="badge bg-danger-subtle text-danger">Mandatory</span>
+                        } @else {
+                          <span class="badge bg-light text-secondary border">{{ opt.requiredRule }}</span>
+                        }
+                      </td>
+                      <td>
+                        @if (doc) {
+                          <div class="small">
+                            <strong>{{ doc.originalFileName }}</strong>
+                            <span class="text-muted ms-2">({{ formatFileSize(doc.fileSize) }})</span>
+                            @if (doc.expiryStatus === 'EXPIRED') {
+                              <span class="badge bg-danger ms-2">Expired</span>
+                            } @else if (doc.expiryStatus === 'EXPIRING_SOON') {
+                              <span class="badge bg-warning text-dark ms-2">Expiring in {{ doc.daysToExpiry }}d</span>
+                            } @else if (doc.expiryDate) {
+                              <span class="badge bg-success-subtle text-success ms-2">Valid till {{ doc.expiryDate }}</span>
+                            }
+                          </div>
+                        } @else {
+                          <span class="text-muted small">Not uploaded</span>
+                        }
+                      </td>
+                      <td style="min-width: 155px;">
+                        <input
+                          type="date"
+                          class="form-control form-control-sm"
+                          [name]="'expiry_' + opt.type"
+                          [(ngModel)]="docExpiryDates[opt.type]"
+                          [disabled]="!isEditable"
+                        />
+                      </td>
+                      <td>
+                        <div class="d-flex flex-wrap gap-2 align-items-center">
+                          @if (doc) {
+                            <button type="button" class="btn btn-sm btn-outline-secondary" (click)="downloadDocument(doc)">
+                              View
+                            </button>
+                          }
+                          @if (isEditable) {
+                            <label class="btn btn-sm btn-outline-primary mb-0">
+                              @if (uploadingType === opt.type) {
+                                Uploading...
+                              } @else {
+                                {{ doc ? 'Replace' : 'Upload' }}
+                              }
+                              <input
+                                type="file"
+                                hidden
+                                accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
+                                [disabled]="uploadingType !== null"
+                                (change)="onFileSelected(opt.type, $event)"
+                              />
+                            </label>
+                            @if (doc) {
+                              <button
+                                type="button"
+                                class="btn btn-sm btn-outline-danger"
+                                [disabled]="removingDocumentId === doc.documentId || uploadingType !== null"
+                                (click)="removeDocument(doc)"
+                              >
+                                {{ removingDocumentId === doc.documentId ? 'Removing...' : 'Remove' }}
+                              </button>
+                            }
+                          }
+                        </div>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      }
+
+      <!-- =========================================================
+           STEP 5: REVIEW CHECKLIST & DECLARATION
+      ========================================================== -->
+      @if (currentStep === 5) {
+        <section class="card border-0 shadow-sm rounded-3 mb-3 vp-card">
+          <div class="card-header vp-card-header">
+            <div class="vp-section-title">
+              <span class="vp-step-badge">09</span>
+              <div>
+                <h2 class="vp-section-heading">Application Readiness Checklist</h2>
+                <p class="vp-section-sub">Review each step before accepting the declaration and submitting.</p>
+              </div>
+            </div>
+          </div>
+          <div class="card-body vp-card-body">
+            <div class="row g-2">
+              @for (s of wizardSteps; track s.id) {
+                @let sp = getStepProgress(s.id);
+                @if (s.id < 5) {
+                  <div class="col-md-6">
+                    <div class="vp-review-item" [class.done]="sp.isComplete">
+                      <div>
+                        <div class="fw-semibold small text-dark">{{ s.id }}. {{ s.title }}</div>
+                        <div class="small text-muted">{{ sp.completed }} of {{ sp.total }} required items completed ({{ sp.percent }}%)</div>
+                      </div>
+                      <button type="button" class="btn btn-sm btn-outline-secondary" (click)="goToStep(s.id)">
+                        {{ sp.isComplete ? 'Review' : 'Complete' }}
+                      </button>
+                    </div>
+                  </div>
+                }
+              }
+            </div>
+          </div>
+        </section>
+
+        <section class="card border-0 shadow-sm rounded-3 mb-3 vp-card">
+          <div class="card-header vp-card-header">
+            <div class="vp-section-title">
+              <span class="vp-step-badge">10</span>
+              <div>
+                <h2 class="vp-section-heading">Authorized Signatory &amp; Electronic Declaration</h2>
+                <p class="vp-section-sub">Signatory confirmation required before submitting for Purchase Admin review.</p>
+              </div>
+            </div>
+          </div>
+          <div class="card-body vp-card-body row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Authorized Signatory Name <span class="vp-req-star">*</span></label>
+              <input type="text" class="form-control" name="authorizedSignatoryName" [(ngModel)]="form.authorizedSignatoryName" [disabled]="!isEditable" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Designation <span class="vp-req-star">*</span></label>
+              <input type="text" class="form-control" name="authorizedSignatoryDesignation" [(ngModel)]="form.authorizedSignatoryDesignation" [disabled]="!isEditable" />
+            </div>
+            <div class="col-12">
+              <div class="vp-declaration-box">
+                <div class="form-check mb-0">
+                  <input class="form-check-input" type="checkbox" id="declAcc" name="declarationAccepted" [(ngModel)]="form.declarationAccepted" [disabled]="!isEditable" />
+                  <label class="form-check-label fw-medium" for="declAcc">
+                    I hereby declare that all information provided in this Vendor Registration Profile and uploaded supporting documents are true, complete, and accurate to the best of my knowledge.
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      }
+
+      <!-- =========================================================
+           WIZARD NAVIGATION & ACTIONS BAR
+      ========================================================== -->
+      <div class="vp-action-bar">
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+          @if (currentStep > 1) {
+            <button type="button" class="btn btn-outline-secondary" [disabled]="savingDraft || submitting" (click)="prevStep()">
+              <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
+              Previous
+            </button>
+          } @else {
+            <span class="small text-muted">
+              Step {{ currentStep }} of {{ wizardSteps.length }} &bull; {{ overallProgress.percent }}% Complete
+            </span>
+          }
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+          @if (isEditable) {
+            <button type="button" class="btn btn-outline-secondary" [disabled]="savingDraft || submitting" (click)="saveDraft(false)">
+              {{ savingDraft ? 'Saving...' : 'Save Draft' }}
+            </button>
+            @if (currentStep < wizardSteps.length) {
+              <button type="button" class="btn primary-button" [disabled]="savingDraft || submitting" (click)="saveDraft(true)">
+                {{ savingDraft ? 'Saving...' : 'Save & Continue' }}
+                <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+              </button>
+            } @else {
+              <button type="submit" class="btn primary-button" [disabled]="savingDraft || submitting">
+                {{ submitting ? 'Submitting...' : 'Submit for Approval' }}
+              </button>
+            }
+          } @else if (currentStep < wizardSteps.length) {
+            <button type="button" class="btn primary-button" (click)="nextStepOnly()">
+              Next Step
+              <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+            </button>
+          }
+        </div>
+      </div>
+    </form>
+
+    <!-- PROFILE ACTIVITY & APPROVAL HISTORY -->
+    @if (profile.history.length > 0) {
+      <section class="card border-0 shadow-sm rounded-3 vp-card">
+        <div class="card-header vp-card-header">
+          <div class="vp-section-title">
+            <span class="vp-step-badge"><i class="bi bi-clock-history" aria-hidden="true"></i></span>
+            <div>
+              <h2 class="vp-section-heading">Profile Activity &amp; Approval History</h2>
+              <p class="vp-section-sub">Complete chronological audit log of drafts, uploads, submissions, and reviews.</p>
+            </div>
+          </div>
+        </div>
+        <div class="card-body vp-card-body">
+          <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Action</th>
+                  <th>Transition</th>
+                  <th>Ver.</th>
+                  <th>By</th>
+                  <th>Remarks / Reason</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (h of profile.history; track h.historyId) {
+                  <tr>
+                    <td class="small text-nowrap">{{ h.actedAt | date:'dd MMM yyyy, HH:mm' }}</td>
+                    <td class="small fw-medium">{{ h.action }}</td>
+                    <td class="small">{{ h.fromStatus || '—' }} &rarr; {{ h.toStatus }}</td>
+                    <td class="small">v{{ h.profileVersion }}</td>
+                    <td class="small">{{ h.actedByName || h.actedByUsername || 'System' }}</td>
+                    <td class="small">{{ h.reason || '—' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    }
+
+    <!-- FIELD & DOCUMENT CHANGE LOG (TIMESTAMPED AUDIT) -->
+    @if ((profile.changeLogs?.length || 0) > 0) {
+      <section class="card border-0 shadow-sm rounded-3 vp-card mt-3">
+        <div class="card-header vp-card-header">
+          <div class="vp-section-title">
+            <span class="vp-step-badge"><i class="bi bi-journal-text" aria-hidden="true"></i></span>
+            <div>
+              <h2 class="vp-section-heading">Field &amp; Document Change Log</h2>
+              <p class="vp-section-sub">Exact record of what fields or documents were modified and when.</p>
+            </div>
+          </div>
+        </div>
+        <div class="card-body vp-card-body">
+          <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>Date &amp; Time</th>
+                  <th>Field / Document</th>
+                  <th>Previous Value</th>
+                  <th>New Value</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (c of profile.changeLogs; track c.changeId) {
+                  <tr>
+                    <td class="small text-nowrap">{{ c.changedAt | date:'dd MMM yyyy, HH:mm' }}</td>
+                    <td class="small fw-medium">{{ c.fieldLabel }}</td>
+                    <td class="small text-muted">{{ c.previousValue || '—' }}</td>
+                    <td class="small fw-semibold text-success">{{ c.newValue || '—' }}</td>
+                    <td class="small">{{ c.changeSource }} (v{{ c.profileVersion }})</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    }
+  }
+</div>

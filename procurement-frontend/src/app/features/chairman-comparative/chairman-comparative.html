@@ -1,0 +1,566 @@
+<div class="premium-comparative">
+
+  <!-- =====================================================
+       EXECUTIVE HEADER
+  ====================================================== -->
+  <header class="executive-header">
+    <div class="header-identity">
+      <button type="button" class="back-control btn" (click)="goBack()" aria-label="Back">
+        <i class="bi bi-arrow-left"></i>
+      </button>
+
+      <div class="brand-symbol">
+        <i class="bi bi-bar-chart-fill"></i>
+      </div>
+
+      <div class="header-copy">
+        <div class="micro-breadcrumb">
+          <span>Chairman</span><i class="bi bi-chevron-right"></i>
+          <span>Purchase</span><i class="bi bi-chevron-right"></i>
+          <strong>Comparative</strong>
+        </div>
+
+        <h1>Purchase Enquiry Comparative</h1>
+
+        @if (comparative?.enquiry) {
+          <div class="header-reference">
+            <span class="reference-pill">
+              <i class="bi bi-file-earmark-text"></i>
+              {{ comparative?.enquiry?.enquiryNumber }}
+            </span>
+            <span class="reference-divider"></span>
+            <span>{{ comparative?.enquiry?.division }}</span>
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="header-tools">
+      <button type="button" class="tool-button btn" (click)="refresh()" [disabled]="loading">
+        <i class="bi" [class.bi-arrow-clockwise]="!loading" [class.bi-arrow-repeat]="loading"></i>
+        <span>Refresh</span>
+      </button>
+
+      <button type="button" class="export-button btn" (click)="exportPdf()" [disabled]="loading || !comparative">
+        <i class="bi bi-file-earmark-pdf-fill"></i>
+        <span>Export PDF</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- =====================================================
+       STATES
+  ====================================================== -->
+  @if (errorMessage) {
+    <div class="premium-alert">
+      <div class="alert-symbol"><i class="bi bi-exclamation-triangle-fill"></i></div>
+      <div class="alert-copy">
+        <strong>Unable to load comparative</strong>
+        <span>{{ errorMessage }}</span>
+      </div>
+      <button type="button" class="tool-button btn" (click)="loadComparative()">Try Again</button>
+    </div>
+  }
+
+  @if (loading && !comparative) {
+    <div class="premium-loading">
+      <div class="loading-orbit"><span></span></div>
+      <strong>Preparing comparative statement</strong>
+      <span>Loading supplier quotations and finalization data...</span>
+    </div>
+  }
+
+  @if (comparative && !loading) {
+
+    <!-- =====================================================
+         ENQUIRY HERO
+    ====================================================== -->
+    <section class="enquiry-hero">
+      <div class="hero-primary">
+        <div class="hero-kicker">
+          <span class="live-dot"></span>
+          Purchase Enquiry
+        </div>
+
+        <div class="hero-number">{{ comparative.enquiry.enquiryNumber }}</div>
+
+        <div class="hero-division">
+          <span class="division-icon"><i class="bi bi-building"></i></span>
+          <span>{{ comparative.enquiry.division }}</span>
+        </div>
+      </div>
+
+      <div class="hero-facts">
+        <div class="hero-fact">
+          <span>Enquiry Date</span>
+          <strong>{{ comparative.enquiry.enquiryDate | date:'dd MMM yyyy' }}</strong>
+        </div>
+
+        <div class="hero-fact">
+          <span>Valid Until</span>
+          <strong>{{ comparative.enquiry.validUpTo | date:'dd MMM yyyy' }}</strong>
+        </div>
+
+        <div class="hero-fact status-fact">
+          <span>Status</span>
+          <strong><i class="bi bi-check-circle-fill"></i>{{ comparative.enquiry.status }}</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         EXECUTIVE METRICS
+    ====================================================== -->
+    <section class="metric-strip">
+      <article class="metric-card">
+        <div class="metric-icon"><i class="bi bi-box-seam-fill"></i></div>
+        <div class="metric-content">
+          <span>Total Items</span>
+          <strong>{{ comparative.summary.totalItems }}</strong>
+          <small>Items under enquiry</small>
+        </div>
+        <div class="metric-accent"></div>
+      </article>
+
+      <article class="metric-card">
+        <div class="metric-icon"><i class="bi bi-buildings-fill"></i></div>
+        <div class="metric-content">
+          <span>Suppliers</span>
+          <strong>{{ totalSupplierCount }}</strong>
+          <small>Assigned suppliers</small>
+        </div>
+        <div class="metric-accent"></div>
+      </article>
+
+      <article class="metric-card">
+        <div class="metric-icon"><i class="bi bi-check2-all"></i></div>
+        <div class="metric-content">
+          <span>Responses</span>
+          <strong>{{ submittedSupplierCount }}</strong>
+          <small>Submitted / locked</small>
+        </div>
+        <div class="metric-accent"></div>
+      </article>
+
+      <article class="metric-card ready-metric">
+        <div class="metric-icon"><i class="bi bi-shield-check"></i></div>
+        <div class="metric-content">
+          <span>Review Status</span>
+          <strong>Ready</strong>
+          <small>Comparative available</small>
+        </div>
+        <div class="metric-status">Ready</div>
+      </article>
+    </section>
+
+    <!-- =====================================================
+         SUPPLIER PORTFOLIO
+    ====================================================== -->
+    <section class="premium-section">
+      <div class="section-heading">
+        <div>
+          <div class="section-overline">Supplier Portfolio</div>
+          <h2>Quotation Overview</h2>
+          <p>Supplier response position at a glance.</p>
+        </div>
+        <div class="heading-badge">
+          <i class="bi bi-buildings"></i>
+          {{ suppliers.length }} suppliers
+        </div>
+      </div>
+
+      <div class="supplier-showcase">
+        @for (supplier of suppliers; track trackBySupplier($index, supplier)) {
+          <article class="supplier-tile">
+            <div class="supplier-topline">
+              <div class="supplier-emblem">{{ supplier.supplierName.charAt(0) || 'S' }}</div>
+
+              <div class="supplier-title">
+                <h3>{{ supplier.supplierName }}</h3>
+                <span>{{ supplier.supplierCode }}</span>
+              </div>
+
+              <span class="response-badge" [ngClass]="getStatusClass(supplier.responseStatus)">
+                {{ supplier.responseStatus }}
+              </span>
+            </div>
+
+            <div class="supplier-person">
+              <span><i class="bi bi-person"></i>{{ supplier.contactPerson || 'Contact not available' }}</span>
+              @if (supplier.phone) {
+                <span><i class="bi bi-telephone"></i>{{ supplier.phone }}</span>
+              }
+            </div>
+
+            <div class="supplier-financials">
+              <div class="financial-block">
+                <span>Total Quoted</span>
+                <strong>₹{{ formatCurrency(getQuotedTotal(supplier)) }}</strong>
+              </div>
+              <div class="financial-block">
+                <span>Items Quoted</span>
+                <strong>{{ supplier.quotedItemsCount }}<small>/{{ supplier.totalItems }}</small></strong>
+              </div>
+            </div>
+
+            <div class="supplier-footer">
+              <span><i class="bi bi-lock-fill"></i> Secured response</span>
+              @if (supplier.submittedAt) {
+                <span>{{ supplier.submittedAt | date:'dd MMM yyyy' }}</span>
+              }
+            </div>
+          </article>
+        }
+
+        @if (!suppliers.length) {
+          <div class="empty-state">
+            <div class="empty-symbol"><i class="bi bi-inbox"></i></div>
+            <strong>No submitted supplier responses</strong>
+            <span>Supplier comparison will appear once responses are submitted.</span>
+          </div>
+        }
+      </div>
+    </section>
+
+    <!-- =====================================================
+         RATE INTELLIGENCE
+    ====================================================== -->
+    <section class="premium-section rate-section">
+      <div class="section-heading rate-heading">
+        <div>
+          <div class="section-overline">Rate Intelligence</div>
+          <h2>Item-wise Rate Comparison</h2>
+          <p>Compare every supplier against the lowest quoted rate.</p>
+        </div>
+
+        <div class="lowest-key">
+          <span></span>
+          Lowest quoted rate
+        </div>
+      </div>
+
+      <!-- DESKTOP TABLE -->
+      <div class="rate-table-shell">
+        <div class="rate-table-scroll">
+          <table class="premium-table">
+            <thead>
+              <tr>
+                <th class="col-item">Item</th>
+                <th class="col-qty">Required</th>
+
+                @for (supplier of suppliers; track trackBySupplier($index, supplier)) {
+                  <th class="col-supplier">
+                    <div class="supplier-column-title">
+                      <span>{{ supplier.supplierName }}</span>
+                      <small>{{ supplier.supplierCode }}</small>
+                    </div>
+                  </th>
+                }
+
+                <th class="col-lowest">Lowest</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (item of items; track trackByItem($index, item)) {
+                <tr class="rate-row" [class.row-open]="isExpanded(item.enquiryItemId)">
+                  <td class="item-info-cell">
+                    <button type="button" class="expand-control btn" (click)="toggleItem(item.enquiryItemId)">
+                      <i class="bi" [class.bi-chevron-right]="!isExpanded(item.enquiryItemId)" [class.bi-chevron-down]="isExpanded(item.enquiryItemId)"></i>
+                    </button>
+                    <div>
+                      <strong>{{ item.itemName }}</strong>
+                      <span>{{ item.itemCode }}</span>
+                    </div>
+                  </td>
+
+                  <td class="required-cell">
+                    <strong>{{ formatNumber(item.enquiryQuantity) }}</strong>
+                    <span>{{ item.unit }}</span>
+                  </td>
+
+                  @for (supplier of suppliers; track trackBySupplier($index, supplier)) {
+                    <td class="quote-cell" [class.best-quote]="isLowestRate(item, supplier.supplierId)">
+                      @if (getItemSupplier(item, supplier.supplierId); as quote) {
+                        <div class="quote-price">
+                          <strong>₹{{ formatCurrency(quote.rate) }}</strong>
+                          @if (isLowestRate(item, supplier.supplierId)) {
+                            <span>Lowest</span>
+                          }
+                        </div>
+                      } @else {
+                        <span class="unquoted">Not quoted</span>
+                      }
+                    </td>
+                  }
+
+                  <td class="lowest-cell">
+                    @if (getLowestRate(item) !== null) {
+                      <strong>₹{{ formatCurrency(getLowestRate(item)) }}</strong>
+                    } @else {
+                      <span>—</span>
+                    }
+                  </td>
+                </tr>
+
+                @if (isExpanded(item.enquiryItemId)) {
+                  <tr class="detail-row">
+                    <td [attr.colspan]="suppliers.length + 3">
+                      <div class="desktop-detail">
+                        <div class="detail-heading">
+                          <div class="detail-heading-icon"><i class="bi bi-layers-fill"></i></div>
+                          <div>
+                            <strong>Item Details</strong>
+                            <span>{{ item.itemName }}</span>
+                          </div>
+                        </div>
+
+                        <div class="detail-cards">
+                          @for (supplier of suppliers; track trackBySupplier($index, supplier)) {
+                            @if (getItemSupplier(item, supplier.supplierId); as quote) {
+                              <article class="detail-card">
+                                <div class="detail-card-head">
+                                  <div class="mini-emblem">{{ supplier.supplierName.charAt(0) }}</div>
+                                  <strong>{{ supplier.supplierName }}</strong>
+                                </div>
+
+                                <div class="detail-stat-grid">
+                                  <div><span>Quantity</span><strong>{{ formatNumber(quote.quantity) }}</strong></div>
+                                  <div><span>Rate</span><strong>₹{{ formatCurrency(quote.rate) }}</strong></div>
+                                  <div><span>Amount</span><strong>₹{{ formatCurrency(quote.amount) }}</strong></div>
+                                </div>
+
+                                @if (isLowestRate(item, supplier.supplierId)) {
+                                  <div class="lowest-note"><i class="bi bi-check-circle-fill"></i> Lowest quoted rate</div>
+                                }
+
+                                <div class="finalization-box">
+                                  <div class="finalization-title">Chairman Finalization</div>
+
+                                  @if (getFinalRate(supplier.supplierId, item.enquiryItemId); as finalRate) {
+                                    <div class="detail-stat-grid final-grid">
+                                      <div><span>Final Quantity</span><strong>{{ formatNumber(getFinalQuantityValue(finalRate)) }}</strong></div>
+                                      <div><span>Final Rate</span><strong>₹{{ formatCurrency(getFinalRateValue(finalRate)) }}</strong></div>
+                                      <div><span>Final Amount</span><strong>₹{{ formatCurrency(getFinalRateAmount(finalRate)) }}</strong></div>
+                                    </div>
+
+                                    <div class="difference-line">
+                                      <span>Difference Amount</span>
+                                      <strong>₹{{ formatCurrency(getFinalDifferenceAmount(finalRate)) }}</strong>
+                                    </div>
+                                  } @else {
+                                    <div class="not-finalized"><i class="bi bi-clock-history"></i> Final rate has not been set yet.</div>
+                                  }
+                                </div>
+                              </article>
+                            }
+                          }
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              }
+
+              @if (!items.length) {
+                <tr>
+                  <td [attr.colspan]="suppliers.length + 3" class="empty-table">
+                    <i class="bi bi-inbox"></i>
+                    <strong>No comparison data available</strong>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- MOBILE PRESENTATION -->
+      <div class="mobile-rate-list">
+        @for (item of items; track trackByItem($index, item)) {
+          <article class="mobile-rate-card" [class.mobile-open]="isExpanded(item.enquiryItemId)">
+            <button type="button" class="mobile-rate-head" (click)="toggleItem(item.enquiryItemId)">
+              <span class="mobile-index">{{ $index + 1 }}</span>
+
+              <span class="mobile-item-name">
+                <strong>{{ item.itemName }}</strong>
+                <small>{{ item.itemCode }}</small>
+              </span>
+
+              <span class="mobile-required">
+                <small>Required</small>
+                <strong>{{ formatNumber(item.enquiryQuantity) }} {{ item.unit }}</strong>
+              </span>
+
+              <i class="bi" [class.bi-chevron-down]="isExpanded(item.enquiryItemId)" [class.bi-chevron-right]="!isExpanded(item.enquiryItemId)"></i>
+            </button>
+
+            <div class="mobile-quotes">
+              @for (supplier of suppliers; track trackBySupplier($index, supplier)) {
+                @if (getItemSupplier(item, supplier.supplierId); as quote) {
+                  <div class="mobile-quote-row" [class.mobile-best]="isLowestRate(item, supplier.supplierId)">
+                    <div class="mobile-supplier">
+                      <span class="mini-emblem">{{ supplier.supplierName.charAt(0) }}</span>
+                      <span><strong>{{ supplier.supplierName }}</strong><small>{{ supplier.supplierCode }}</small></span>
+                    </div>
+
+                    <div class="mobile-rate">
+                      <small>Rate</small>
+                      <strong>₹{{ formatCurrency(quote.rate) }}</strong>
+                    </div>
+
+                    @if (isLowestRate(item, supplier.supplierId)) {
+                      <span class="mobile-lowest-tag">Lowest</span>
+                    }
+                  </div>
+                } @else {
+                  <div class="mobile-quote-row muted-quote">
+                    <div class="mobile-supplier">
+                      <span class="mini-emblem muted">{{ supplier.supplierName.charAt(0) }}</span>
+                      <span><strong>{{ supplier.supplierName }}</strong><small>{{ supplier.supplierCode }}</small></span>
+                    </div>
+                    <span class="not-quoted">Not quoted</span>
+                  </div>
+                }
+              }
+
+              <div class="mobile-lowest-line">
+                <span><i class="bi bi-arrow-down-circle-fill"></i> Lowest quoted rate</span>
+                <strong>@if (getLowestRate(item) !== null) { ₹{{ formatCurrency(getLowestRate(item)) }} } @else { — }</strong>
+              </div>
+            </div>
+
+            @if (isExpanded(item.enquiryItemId)) {
+              <div class="mobile-detail-area">
+                <div class="mobile-detail-title">
+                  <i class="bi bi-layers-fill"></i>
+                  <div><strong>Detailed comparison</strong><span>{{ item.itemName }}</span></div>
+                </div>
+
+                @for (supplier of suppliers; track trackBySupplier($index, supplier)) {
+                  @if (getItemSupplier(item, supplier.supplierId); as quote) {
+                    <article class="mobile-detail-card">
+                      <div class="detail-card-head">
+                        <div class="mini-emblem">{{ supplier.supplierName.charAt(0) }}</div>
+                        <strong>{{ supplier.supplierName }}</strong>
+                      </div>
+
+                      <div class="mobile-detail-stats">
+                        <div><span>Quantity</span><strong>{{ formatNumber(quote.quantity) }}</strong></div>
+                        <div><span>Rate</span><strong>₹{{ formatCurrency(quote.rate) }}</strong></div>
+                        <div><span>Amount</span><strong>₹{{ formatCurrency(quote.amount) }}</strong></div>
+                      </div>
+
+                      @if (isLowestRate(item, supplier.supplierId)) {
+                        <div class="lowest-note"><i class="bi bi-check-circle-fill"></i> Lowest quoted rate</div>
+                      }
+
+                      <div class="mobile-finalization">
+                        <div class="finalization-title">Chairman Finalization</div>
+
+                        @if (getFinalRate(supplier.supplierId, item.enquiryItemId); as finalRate) {
+                          <div class="mobile-detail-stats">
+                            <div><span>Final Quantity</span><strong>{{ formatNumber(getFinalQuantityValue(finalRate)) }}</strong></div>
+                            <div><span>Final Rate</span><strong>₹{{ formatCurrency(getFinalRateValue(finalRate)) }}</strong></div>
+                            <div><span>Final Amount</span><strong>₹{{ formatCurrency(getFinalRateAmount(finalRate)) }}</strong></div>
+                          </div>
+
+                          <div class="difference-line">
+                            <span>Difference Amount</span>
+                            <strong>₹{{ formatCurrency(getFinalDifferenceAmount(finalRate)) }}</strong>
+                          </div>
+                        } @else {
+                          <div class="not-finalized"><i class="bi bi-clock-history"></i> Final rate has not been set yet.</div>
+                        }
+                      </div>
+                    </article>
+                  }
+                }
+              </div>
+            }
+          </article>
+        }
+
+        @if (!items.length) {
+          <div class="empty-state">
+            <div class="empty-symbol"><i class="bi bi-inbox"></i></div>
+            <strong>No comparison data available</strong>
+          </div>
+        }
+      </div>
+    </section>
+
+    <!-- =====================================================
+         COMMERCIAL DECISION PANEL
+    ====================================================== -->
+    <section class="premium-section decision-section">
+      <div class="section-heading">
+        <div>
+          <div class="section-overline">Commercial Decision</div>
+          <h2>Supplier Quotation Summary</h2>
+          <p>Final commercial position supplier-wise.</p>
+        </div>
+      </div>
+
+      <div class="decision-grid">
+        @for (supplier of suppliers; track trackBySupplier($index, supplier)) {
+          <article class="decision-card">
+            <div class="decision-head">
+              <div class="decision-emblem">{{ supplier.supplierName.charAt(0) }}</div>
+              <div>
+                <strong>{{ supplier.supplierName }}</strong>
+                <span>{{ supplier.supplierCode }}</span>
+              </div>
+            </div>
+
+            <div class="decision-values">
+              <div class="decision-value">
+                <span>Quoted Amount</span>
+                <strong>₹{{ formatCurrency(getQuotedTotal(supplier)) }}</strong>
+              </div>
+
+              <div class="decision-value final">
+                <span>Final Amount</span>
+                <strong>
+                  @if (getFinalTotal(supplier) !== null) { ₹{{ formatCurrency(getFinalTotal(supplier)) }} } @else { — }
+                </strong>
+              </div>
+
+              <div class="decision-value difference">
+                <span>Difference</span>
+                <strong>
+                  @if (getDifferenceTotal(supplier) !== null) { ₹{{ formatCurrency(getDifferenceTotal(supplier)) }} } @else { — }
+                </strong>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+    </section>
+
+    <!-- =====================================================
+         ACTION FOOTER
+    ====================================================== -->
+    <footer class="decision-footer">
+      <div class="review-message">
+        <div class="review-symbol"><i class="bi bi-info-lg"></i></div>
+        <div>
+          <strong>Ready for commercial review</strong>
+          <span>Review supplier rates before proceeding to final rate negotiation.</span>
+        </div>
+      </div>
+
+      <div class="footer-actions">
+        <button type="button" class="tool-button btn" (click)="exportPdf()">
+          <i class="bi bi-file-earmark-pdf"></i>
+          Export Comparative PDF
+        </button>
+
+        <button type="button" class="export-button btn" (click)="proceedToFinalRate()">
+          Proceed to Final Rate
+          <i class="bi bi-arrow-right"></i>
+        </button>
+      </div>
+    </footer>
+  }
+</div>

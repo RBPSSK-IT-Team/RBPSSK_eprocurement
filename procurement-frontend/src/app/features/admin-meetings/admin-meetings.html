@@ -1,0 +1,1032 @@
+<div class="meetings-page">
+
+  <!-- =====================================================
+       PAGE HEADER
+  ====================================================== -->
+
+  <div class="page-header d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+
+    <div class="header-left">
+
+      <div class="page-icon">
+        <i class="bi bi-people"></i>
+      </div>
+
+      <div>
+
+        <div class="breadcrumb">
+          Admin / Committee Meetings
+        </div>
+
+        <h1>
+          Committee Meetings
+        </h1>
+
+        <p>
+          Create committee meetings and group Purchase and Work enquiries for the Chairman
+        </p>
+
+      </div>
+
+    </div>
+
+
+    <div class="header-actions">
+
+      <button
+        type="button"
+        class="refresh-btn btn btn-sm"
+        (click)="refresh()"
+        [disabled]="loading"
+      >
+
+        <i
+          class="bi"
+          [class.bi-arrow-clockwise]="!loading"
+          [class.bi-arrow-repeat]="loading"
+        ></i>
+
+        <span>
+          Refresh
+        </span>
+
+      </button>
+
+
+      <button
+        type="button"
+        class="create-btn btn btn-sm"
+        (click)="openCreateMeeting()"
+      >
+
+        <i class="bi bi-plus-lg"></i>
+
+        <span>
+          Create Meeting
+        </span>
+
+      </button>
+
+    </div>
+
+  </div>
+
+
+
+  <!-- =====================================================
+       TOOLBAR
+  ====================================================== -->
+
+  <div class="toolbar">
+
+    <div class="search-box">
+
+      <i class="bi bi-search"></i>
+
+      <input
+        type="text"
+        [(ngModel)]="searchTerm"
+        placeholder="Search meeting number, name..."
+       class="form-control">
+
+
+      @if (searchTerm) {
+
+        <button
+          type="button"
+          class="clear-btn btn btn-sm"
+          (click)="searchTerm = ''"
+        >
+
+          <i class="bi bi-x"></i>
+
+        </button>
+
+      }
+
+    </div>
+
+
+    <div class="meeting-count">
+
+      <span>
+        Meetings
+      </span>
+
+      <strong>
+        {{ filteredMeetings.length }}
+      </strong>
+
+    </div>
+
+  </div>
+
+
+
+  <!-- =====================================================
+       ERROR
+  ====================================================== -->
+
+  @if (errorMessage) {
+
+    <div class="error-card alert border-0 shadow-sm rounded-3">
+
+      <div class="error-icon">
+
+        <i class="bi bi-exclamation-triangle"></i>
+
+      </div>
+
+      <div>
+
+        <strong>
+          Unable to load meetings
+        </strong>
+
+        <p>
+          {{ errorMessage }}
+        </p>
+
+      </div>
+
+      <button
+        type="button"
+        (click)="refresh()"
+       class="btn btn-sm">
+        Try Again
+      </button>
+
+    </div>
+
+  }
+
+
+
+  <!-- =====================================================
+       LOADING
+  ====================================================== -->
+
+  @if (loading) {
+
+    <div class="loading-card card border-0 shadow-sm rounded-3">
+
+      <div class="loader"></div>
+
+      <h3>
+        Loading committee meetings...
+      </h3>
+
+      <p>
+        Please wait.
+      </p>
+
+    </div>
+
+  }
+
+
+
+  <!-- =====================================================
+       EMPTY
+  ====================================================== -->
+
+  @if (
+    !loading &&
+    !errorMessage &&
+    filteredMeetings.length === 0
+  ) {
+
+    <div class="empty-card card border-0 shadow-sm rounded-3">
+
+      <div class="empty-icon">
+
+        <i class="bi bi-calendar-x"></i>
+
+      </div>
+
+      <h3>
+        No Committee Meetings Found
+      </h3>
+
+      <p>
+        Create a meeting and select the enquiries
+        that should be discussed by the committee.
+      </p>
+
+
+      <button
+        type="button"
+        class="empty-create-btn btn btn-sm"
+        (click)="openCreateMeeting()"
+      >
+
+        <i class="bi bi-plus-lg"></i>
+
+        Create First Meeting
+
+      </button>
+
+    </div>
+
+  }
+
+
+
+  <!-- =====================================================
+       MEETING LIST
+  ====================================================== -->
+
+  @if (
+    !loading &&
+    filteredMeetings.length > 0
+  ) {
+
+    <div class="meetings-grid">
+
+      @for (
+        meeting of filteredMeetings;
+        track meeting.meeting_id
+      ) {
+
+        <div class="meeting-card card border-0 shadow-sm rounded-3">
+
+
+          <div class="card-header">
+
+            <div class="meeting-icon">
+
+              <i class="bi bi-calendar-event"></i>
+
+            </div>
+
+
+            <div class="meeting-status">
+
+              <span
+                [ngClass]="getStatusClass(meeting)"
+              >
+
+                {{ getMeetingStatus(meeting) }}
+
+              </span>
+
+            </div>
+
+          </div>
+
+
+
+          <div class="meeting-content">
+
+            <span class="meeting-number">
+              {{ meeting.meeting_number }}
+            </span>
+
+            <h2>
+              {{ meeting.meeting_name }}
+            </h2>
+
+
+            <div class="meeting-details">
+
+              <div>
+
+                <i class="bi bi-calendar3"></i>
+
+                <span>
+                  {{ formatDate(meeting.meeting_date) }}
+                </span>
+
+              </div>
+
+
+              <div>
+
+                <i class="bi bi-file-earmark-text"></i>
+
+                <span>
+                  {{ meeting.enquiry_count || 0 }}
+                  Purchase Enquiries
+                </span>
+              </div>
+              <div>
+                <i class="bi bi-tools"></i>
+                <span>
+                  {{ meeting.work_enquiry_count || 0 }}
+                  Work Enquiries
+                </span>
+              </div>
+
+            </div>
+
+          </div>
+
+
+
+          <div class="card-footer">
+
+            <span class="text-muted small">
+              <i class="bi bi-eye"></i>
+              Visible to the Chairman
+            </span>
+
+          </div>
+
+        </div>
+
+      }
+
+    </div>
+
+  }
+
+
+
+  <!-- =====================================================
+       CREATE MEETING MODAL
+  ====================================================== -->
+
+  @if (showCreateModal) {
+
+    <div
+      class="modal-backdrop"
+      (click)="closeCreateMeeting()"
+    >
+
+      <div
+        class="create-modal"
+        (click)="$event.stopPropagation()"
+      >
+
+
+        <!-- MODAL HEADER -->
+
+        <div class="modal-header">
+
+          <div>
+
+            <span class="modal-eyebrow">
+              Purchase Committee
+            </span>
+
+            <h2>
+              Create Committee Meeting
+            </h2>
+
+            <p>
+              Select the enquiries to be discussed in this meeting.
+            </p>
+
+          </div>
+
+
+          <button
+            type="button"
+            class="modal-close btn btn-sm"
+            (click)="closeCreateMeeting()"
+            [disabled]="creatingMeeting"
+          >
+
+            <i class="bi bi-x-lg"></i>
+
+          </button>
+
+        </div>
+
+
+
+        <!-- ERROR -->
+
+        @if (createErrorMessage) {
+
+          <div class="modal-alert error">
+
+            <i class="bi bi-exclamation-circle"></i>
+
+            <span>
+              {{ createErrorMessage }}
+            </span>
+
+          </div>
+
+        }
+
+
+
+        <!-- SUCCESS -->
+
+        @if (createSuccessMessage) {
+
+          <div class="modal-alert success">
+
+            <i class="bi bi-check-circle"></i>
+
+            <span>
+              {{ createSuccessMessage }}
+            </span>
+
+          </div>
+
+        }
+
+
+
+        <!-- BASIC DETAILS -->
+
+        <div class="form-section">
+
+          <div class="form-grid">
+
+
+            <div class="form-group">
+
+              <label>
+                Meeting Number
+              </label>
+
+              <input
+                type="text"
+                [(ngModel)]="meetingNumber"
+                placeholder="PM-2026-001"
+               class="form-control">
+
+            </div>
+
+
+            <div class="form-group">
+
+              <label>
+                Meeting Date
+              </label>
+
+              <input
+                type="date"
+                [(ngModel)]="meetingDate"
+               class="form-control">
+
+            </div>
+
+
+          </div>
+
+
+          <div class="form-group">
+
+            <label>
+              Meeting Name
+            </label>
+
+            <input
+              type="text"
+              [(ngModel)]="meetingName"
+              placeholder="Purchase Committee Meeting - September"
+             class="form-control">
+
+          </div>
+
+        </div>
+
+
+
+        <!-- ENQUIRIES -->
+
+        <div class="enquiry-section">
+
+
+          <div class="enquiry-section-header">
+
+            <div>
+
+              <h3>
+                Select Enquiries
+              </h3>
+
+              <p>
+                Choose the purchase enquiries that will be discussed.
+              </p>
+
+            </div>
+
+
+            <div class="selected-count">
+
+              <strong>
+                {{ selectedEnquiryIds.length }}
+              </strong>
+
+              <span>
+                Selected
+              </span>
+
+            </div>
+
+          </div>
+
+
+
+          <!-- SEARCH -->
+
+          <div class="enquiry-toolbar">
+
+            <div class="enquiry-search">
+
+              <i class="bi bi-search"></i>
+
+              <input
+                type="text"
+                [(ngModel)]="enquirySearchTerm"
+                placeholder="Search enquiry number, division..."
+               class="form-control">
+
+            </div>
+
+
+            <button
+              type="button"
+              class="select-all-btn btn btn-sm"
+              (click)="selectAllFilteredEnquiries()"
+              [disabled]="enquiriesLoading"
+            >
+
+              Select All
+
+            </button>
+
+
+            <button
+              type="button"
+              class="clear-selection-btn btn btn-sm"
+              (click)="clearEnquirySelection()"
+            >
+
+              Clear
+
+            </button>
+
+          </div>
+
+
+
+          <!-- ENQUIRY LOADING -->
+
+          @if (enquiriesLoading) {
+
+            <div class="enquiry-loading">
+
+              <div class="small-loader"></div>
+
+              <span>
+                Loading available enquiries...
+              </span>
+
+            </div>
+
+          }
+
+
+
+          <!-- ENQUIRY ERROR -->
+
+          @if (
+            !enquiriesLoading &&
+            enquiriesErrorMessage
+          ) {
+
+            <div class="enquiry-error">
+
+              <i class="bi bi-exclamation-triangle"></i>
+
+              <span>
+                {{ enquiriesErrorMessage }}
+              </span>
+
+              <button
+                type="button"
+                (click)="loadAvailableEnquiries()"
+               class="btn btn-sm">
+                Retry
+              </button>
+
+            </div>
+
+          }
+
+
+
+          <!-- ENQUIRY LIST -->
+
+          @if (
+            !enquiriesLoading &&
+            !enquiriesErrorMessage
+          ) {
+
+            <div class="enquiry-list">
+
+              @if (
+                filteredAvailableEnquiries.length === 0
+              ) {
+
+                <div class="no-enquiries">
+
+                  <i class="bi bi-file-earmark-x"></i>
+
+                  <strong>
+                    No available enquiries
+                  </strong>
+
+                  <span>
+                    There are no enquiries available for this meeting.
+                  </span>
+
+                </div>
+
+              }
+
+
+              @for (
+                enquiry of filteredAvailableEnquiries;
+                track enquiry.enquiry_id
+              ) {
+
+                <button
+                  type="button"
+                  class="enquiry-row btn btn-sm"
+                  [class.selected]="
+                    isEnquirySelected(
+                      enquiry.enquiry_id
+                    )
+                  "
+                  (click)="
+                    toggleEnquiry(
+                      enquiry.enquiry_id
+                    )
+                  "
+                >
+
+
+                  <span
+                    class="checkbox"
+                    [class.checked]="
+                      isEnquirySelected(
+                        enquiry.enquiry_id
+                      )
+                    "
+                  >
+
+                    @if (
+                      isEnquirySelected(
+                        enquiry.enquiry_id
+                      )
+                    ) {
+
+                      <i class="bi bi-check"></i>
+
+                    }
+
+                  </span>
+
+
+                  <span class="enquiry-main">
+
+                    <strong>
+                      {{ enquiry.enquiry_number }}
+                    </strong>
+
+                    <span>
+                      {{ enquiry.division || 'Division not specified' }}
+                    </span>
+
+                  </span>
+
+
+                  <span class="enquiry-date">
+
+                    {{ formatDate(enquiry.enquiry_date) }}
+
+                  </span>
+
+
+                  <span class="enquiry-suppliers">
+
+                    <i class="bi bi-building"></i>
+
+                    {{ enquiry.supplier_count || 0 }}
+
+                    Suppliers
+
+                  </span>
+
+
+                  <i class="bi bi-chevron-right enquiry-arrow"></i>
+
+                </button>
+
+              }
+
+            </div>
+
+          }
+
+        </div>
+
+
+
+        <!-- WORK ENQUIRIES -->
+
+        <div class="enquiry-section">
+
+
+          <div class="enquiry-section-header">
+
+            <div>
+
+              <h3>
+                Select Work Enquiries
+              </h3>
+
+              <p>
+                Choose the work enquiries that will be discussed.
+              </p>
+
+            </div>
+
+
+            <div class="selected-count">
+
+              <strong>
+                {{ selectedWorkEnquiryIds.length }}
+              </strong>
+
+              <span>
+                Selected
+              </span>
+
+            </div>
+
+          </div>
+
+
+
+          <!-- SEARCH -->
+
+          <div class="enquiry-toolbar">
+
+            <div class="enquiry-search">
+
+              <i class="bi bi-search"></i>
+
+              <input
+                type="text"
+                [(ngModel)]="workEnquirySearchTerm"
+                placeholder="Search work enquiry number, division..."
+               class="form-control">
+
+            </div>
+
+
+            <button
+              type="button"
+              class="select-all-btn btn btn-sm"
+              (click)="selectAllFilteredWorkEnquiries()"
+              [disabled]="workEnquiriesLoading"
+            >
+
+              Select All
+
+            </button>
+
+
+            <button
+              type="button"
+              class="clear-selection-btn btn btn-sm"
+              (click)="clearWorkEnquirySelection()"
+            >
+
+              Clear
+
+            </button>
+
+          </div>
+
+
+
+          <!-- ENQUIRY LOADING -->
+
+          @if (workEnquiriesLoading) {
+
+            <div class="enquiry-loading">
+
+              <div class="small-loader"></div>
+
+              <span>
+                Loading available work enquiries...
+              </span>
+
+            </div>
+
+          }
+
+
+
+          <!-- ENQUIRY ERROR -->
+
+          @if (
+            !workEnquiriesLoading &&
+            workEnquiriesErrorMessage
+          ) {
+
+            <div class="enquiry-error">
+
+              <i class="bi bi-exclamation-triangle"></i>
+
+              <span>
+                {{ workEnquiriesErrorMessage }}
+              </span>
+
+              <button
+                type="button"
+                (click)="loadAvailableWorkEnquiries()"
+               class="btn btn-sm">
+                Retry
+              </button>
+
+            </div>
+
+          }
+
+
+
+          <!-- ENQUIRY LIST -->
+
+          @if (
+            !workEnquiriesLoading &&
+            !workEnquiriesErrorMessage
+          ) {
+
+            <div class="enquiry-list">
+
+              @if (
+                filteredAvailableWorkEnquiries.length === 0
+              ) {
+
+                <div class="no-enquiries">
+
+                  <i class="bi bi-file-earmark-x"></i>
+
+                  <strong>
+                    No available work enquiries
+                  </strong>
+
+                  <span>
+                    There are no work enquiries available for this meeting.
+                  </span>
+
+                </div>
+
+              }
+
+
+              @for (
+                enquiry of filteredAvailableWorkEnquiries;
+                track enquiry.work_enquiry_id
+              ) {
+
+                <button
+                  type="button"
+                  class="enquiry-row btn btn-sm"
+                  [class.selected]="
+                    isWorkEnquirySelected(
+                      enquiry.work_enquiry_id
+                    )
+                  "
+                  (click)="
+                    toggleWorkEnquiry(
+                      enquiry.work_enquiry_id
+                    )
+                  "
+                >
+
+
+                  <span
+                    class="checkbox"
+                    [class.checked]="
+                      isWorkEnquirySelected(
+                        enquiry.work_enquiry_id
+                      )
+                    "
+                  >
+
+                    @if (
+                      isWorkEnquirySelected(
+                        enquiry.work_enquiry_id
+                      )
+                    ) {
+
+                      <i class="bi bi-check"></i>
+
+                    }
+
+                  </span>
+
+
+                  <span class="enquiry-main">
+
+                    <strong>
+                      {{ enquiry.enquiry_number }}
+                    </strong>
+
+                    <span>
+                      {{ enquiry.division || 'Division not specified' }}
+                    </span>
+
+                  </span>
+
+
+                  <span class="enquiry-date">
+
+                    {{ formatDate(enquiry.enquiry_date) }}
+
+                  </span>
+
+
+                  <i class="bi bi-chevron-right enquiry-arrow"></i>
+
+                </button>
+
+              }
+
+            </div>
+
+          }
+
+        </div>
+
+
+
+        <!-- MODAL FOOTER -->
+
+        <div class="modal-footer">
+
+          <div class="footer-summary">
+
+            <i class="bi bi-info-circle"></i>
+
+            <span>
+
+              {{ totalSelectedCount }}
+              enquiry(s) selected for discussion
+              ({{ selectedEnquiryIds.length }} purchase,
+              {{ selectedWorkEnquiryIds.length }} work)
+
+            </span>
+
+          </div>
+
+
+          <div class="footer-actions">
+
+            <button
+              type="button"
+              class="cancel-btn btn btn-sm"
+              (click)="closeCreateMeeting()"
+              [disabled]="creatingMeeting"
+            >
+              Cancel
+            </button>
+
+
+            <button
+              type="button"
+              class="save-meeting-btn btn btn-sm"
+              (click)="createMeeting()"
+              [disabled]="creatingMeeting"
+            >
+
+              @if (creatingMeeting) {
+
+                <span class="button-loader"></span>
+
+                Creating...
+
+              } @else {
+
+                <i class="bi bi-check2"></i>
+
+                Create Meeting
+
+              }
+
+            </button>
+
+          </div>
+
+        </div>
+
+
+      </div>
+
+    </div>
+
+  }
+
+</div>

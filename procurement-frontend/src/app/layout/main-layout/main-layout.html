@@ -1,0 +1,17 @@
+<button type="button" class="skip-link" (click)="mainContent.focus()">Skip to main content</button>
+
+<div class="app-shell">
+  <div class="app-sidebar">
+    <app-sidebar></app-sidebar>
+  </div>
+
+  <div class="app-column">
+    <app-header></app-header>
+
+    <main class="app-main" id="main-content" tabindex="-1" #mainContent>
+      <div class="app-page">
+        <router-outlet></router-outlet>
+      </div>
+    </main>
+  </div>
+</div>

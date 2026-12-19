@@ -1,0 +1,137 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <button
+      type="button"
+      class="menu-button"
+      aria-label="Open navigation"
+      aria-controls="app-navigation"
+      (click)="toggleSidebar()"
+    >
+      <i class="bi bi-list" aria-hidden="true"></i>
+    </button>
+
+    <div class="topbar-brand" aria-hidden="true">
+      <span class="brand-mark">RP</span>
+      <span class="brand-copy">
+        <strong>Rajarambapu Patil</strong>
+        <small>Purchase &amp; Procurement</small>
+      </span>
+    </div>
+
+    <div class="search-box global-search">
+      <i class="bi bi-search" aria-hidden="true"></i>
+      <input
+        type="search"
+        class="form-control"
+        placeholder="Search enquiries, suppliers, items..."
+        aria-label="Global search"
+      >
+    </div>
+  </div>
+
+  <div class="topbar-right">
+    <div class="notif-wrap" (click)="$event.stopPropagation()">
+      <button
+        type="button"
+        class="icon-action notif-btn"
+        aria-label="Notifications"
+        [attr.aria-expanded]="notificationsOpen"
+        (click)="toggleNotifications()"
+      >
+        <i class="bi bi-bell" aria-hidden="true"></i>
+        @if (isAdmin && totalAlerts > 0) {
+          <span class="notif-badge" [class.has-reopen]="alerts.pendingReopenRequests > 0">
+            {{ totalAlerts > 99 ? '99+' : totalAlerts }}
+          </span>
+        }
+      </button>
+
+      @if (notificationsOpen && isAdmin) {
+        <div class="notif-dropdown" role="menu">
+          <div class="notif-head">Vendor Onboarding Alerts</div>
+          @if (totalAlerts === 0) {
+            <div class="notif-empty">All caught up — no pending vendor alerts.</div>
+          } @else {
+            @if (alerts.pendingReopenRequests > 0) {
+              <button
+                type="button"
+                class="notif-item reopen"
+                role="menuitem"
+                (click)="goToOnboardingFilter('REOPEN_REQUESTED')"
+              >
+                <i class="bi bi-unlock-fill" aria-hidden="true"></i>
+                <div>
+                  <strong>{{ alerts.pendingReopenRequests }} Reopen Request{{ alerts.pendingReopenRequests > 1 ? 's' : '' }}</strong>
+                  <small>Vendors waiting to edit their profile</small>
+                </div>
+              </button>
+            }
+            @if (alerts.pendingApprovals > 0) {
+              <button
+                type="button"
+                class="notif-item pending"
+                role="menuitem"
+                (click)="goToOnboardingFilter('PENDING_APPROVAL')"
+              >
+                <i class="bi bi-hourglass-split" aria-hidden="true"></i>
+                <div>
+                  <strong>{{ alerts.pendingApprovals }} Pending Approval{{ alerts.pendingApprovals > 1 ? 's' : '' }}</strong>
+                  <small>Applications &amp; updates ready for review</small>
+                </div>
+              </button>
+            }
+            @if ((alerts.expiringDocuments || 0) > 0) {
+              <button
+                type="button"
+                class="notif-item reopen"
+                role="menuitem"
+                (click)="goToOnboardingFilter('APPROVED')"
+              >
+                <i class="bi bi-calendar-x" aria-hidden="true"></i>
+                <div>
+                  <strong>{{ alerts.expiringDocuments }} Vendor{{ (alerts.expiringDocuments || 0) > 1 ? 's' : '' }} with Expiring Docs</strong>
+                  <small>Documents expired or due within 30 days</small>
+                </div>
+              </button>
+            }
+          }
+        </div>
+      }
+    </div>
+
+    <div class="profile-wrap" (click)="$event.stopPropagation()">
+      <button
+        type="button"
+        class="user-menu"
+        (click)="toggleProfileMenu()"
+        [attr.aria-expanded]="profileOpen"
+        aria-haspopup="menu"
+        [attr.aria-label]="'Account menu for ' + userName"
+      >
+        <span class="user-avatar">{{ userInitials }}</span>
+        <span class="user-copy">
+          <strong>{{ userName }}</strong>
+          <small>{{ userRole }}</small>
+        </span>
+        <i class="bi bi-chevron-down user-caret" [class.open]="profileOpen" aria-hidden="true"></i>
+      </button>
+
+      @if (profileOpen) {
+        <div class="profile-dropdown" role="menu">
+          <div class="profile-dropdown-head">
+            <span class="profile-dropdown-avatar">{{ userInitials }}</span>
+            <div>
+              <strong>{{ userName }}</strong>
+              <small>{{ userRole }}</small>
+            </div>
+          </div>
+          <div class="profile-divider" role="separator"></div>
+          <button type="button" class="profile-action logout-action" role="menuitem" (click)="logout()">
+            <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+            <span>Log out</span>
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+</header>

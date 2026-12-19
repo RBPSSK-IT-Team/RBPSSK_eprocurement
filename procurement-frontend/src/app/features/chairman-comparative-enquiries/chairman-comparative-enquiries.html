@@ -1,0 +1,628 @@
+<div class="comparative-page">
+
+  <!-- =====================================================
+       PAGE HEADER
+  ====================================================== -->
+
+  <div class="page-header d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+
+    <div class="header-left">
+
+      <button
+        type="button"
+        class="back-btn btn btn-sm"
+        (click)="goBack()"
+        title="Back"
+      >
+        <svg viewBox="0 0 24 24">
+          <path d="M19 12H5"></path>
+          <path d="M12 19l-7-7 7-7"></path>
+        </svg>
+      </button>
+
+      <div>
+
+        <div class="breadcrumb">
+          Chairman
+          <span>/</span>
+          Comparative
+        </div>
+
+        <h1>
+          Purchase Enquiry Comparative
+        </h1>
+
+        <p>
+          Select a purchase enquiry to view supplier-wise
+          rate comparison.
+        </p>
+
+      </div>
+
+    </div>
+
+
+    <button
+      type="button"
+      class="refresh-btn btn btn-sm"
+      (click)="refresh()"
+      [disabled]="loading"
+    >
+
+      <svg
+        viewBox="0 0 24 24"
+        [class.rotate]="loading"
+      >
+        <path d="M20 11a8.1 8.1 0 0 0-15.5-2"></path>
+        <path d="M4 5v4h4"></path>
+        <path d="M4 13a8.1 8.1 0 0 0 15.5 2"></path>
+        <path d="M20 19v-4h-4"></path>
+      </svg>
+
+      <span>
+        Refresh
+      </span>
+
+    </button>
+
+  </div>
+
+
+  <!-- =====================================================
+       SUMMARY CARDS
+  ====================================================== -->
+
+  <div class="summary-row">
+
+    <!-- Total Enquiries -->
+
+    <div class="summary-card card border-0 shadow-sm rounded-3">
+
+      <div class="summary-icon">
+
+        <svg viewBox="0 0 24 24">
+
+          <rect
+            x="3"
+            y="4"
+            width="18"
+            height="16"
+            rx="2"
+          ></rect>
+
+          <path d="M7 8h10"></path>
+          <path d="M7 12h7"></path>
+          <path d="M7 16h5"></path>
+
+        </svg>
+
+      </div>
+
+      <div>
+
+        <span>
+          Total Enquiries
+        </span>
+
+        <strong>
+          {{ enquiries.length }}
+        </strong>
+
+      </div>
+
+    </div>
+
+
+    <!-- Comparative -->
+
+    <div class="summary-card card border-0 shadow-sm rounded-3">
+
+      <div class="summary-icon">
+
+        <svg viewBox="0 0 24 24">
+
+          <path d="M4 19V5"></path>
+          <path d="M4 19h17"></path>
+
+          <rect
+            x="7"
+            y="11"
+            width="3"
+            height="6"
+          ></rect>
+
+          <rect
+            x="12"
+            y="8"
+            width="3"
+            height="9"
+          ></rect>
+
+          <rect
+            x="17"
+            y="5"
+            width="3"
+            height="12"
+          ></rect>
+
+        </svg>
+
+      </div>
+
+      <div>
+
+        <span>
+          Comparison
+        </span>
+
+        <strong>
+          Ready
+        </strong>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- =====================================================
+       ERROR MESSAGE
+  ====================================================== -->
+
+  <div
+    class="error-box"
+    *ngIf="errorMessage"
+  >
+
+    <svg viewBox="0 0 24 24">
+
+      <circle
+        cx="12"
+        cy="12"
+        r="9"
+      ></circle>
+
+      <path d="M12 8v4"></path>
+      <path d="M12 16h.01"></path>
+
+    </svg>
+
+    <span>
+      {{ errorMessage }}
+    </span>
+
+    <button
+      type="button"
+      (click)="refresh()"
+     class="btn btn-sm">
+      Try Again
+    </button>
+
+  </div>
+
+
+  <!-- =====================================================
+       LOADING
+  ====================================================== -->
+
+  <div
+    class="loading-state"
+    *ngIf="loading"
+  >
+
+    <div class="loader"></div>
+
+    <span>
+      Loading purchase enquiries...
+    </span>
+
+  </div>
+
+
+  <!-- =====================================================
+       EMPTY STATE
+  ====================================================== -->
+
+  <div
+    class="empty-state"
+    *ngIf="
+      !loading &&
+      !errorMessage &&
+      enquiries.length === 0 &&
+      workEnquiries.length === 0
+    "
+  >
+
+    <div class="empty-icon">
+
+      <svg viewBox="0 0 24 24">
+
+        <rect
+          x="3"
+          y="4"
+          width="18"
+          height="16"
+          rx="2"
+        ></rect>
+
+        <path d="M7 9h10"></path>
+        <path d="M7 13h7"></path>
+
+      </svg>
+
+    </div>
+
+    <h3>
+      No Purchase Enquiries
+    </h3>
+
+    <p>
+      There are currently no purchase enquiries
+      available for comparison.
+    </p>
+
+    <button
+      type="button"
+      class="empty-refresh btn btn-sm"
+      (click)="refresh()"
+    >
+      Refresh
+    </button>
+
+  </div>
+
+
+  <!-- =====================================================
+       PURCHASE ENQUIRY TABLE
+  ====================================================== -->
+
+  <div
+    class="table-card card border-0 shadow-sm rounded-3 overflow-hidden"
+    *ngIf="
+      !loading &&
+      enquiries.length > 0
+    "
+  >
+
+    <!-- Table Header -->
+
+    <div class="table-header">
+
+      <div>
+
+        <h2>
+          Purchase Enquiries
+        </h2>
+
+        <p>
+          Select an enquiry to open its comparative statement.
+        </p>
+
+      </div>
+
+      <div class="record-count">
+
+        {{ enquiries.length }}
+
+        {{
+          enquiries.length === 1
+            ? 'Enquiry'
+            : 'Enquiries'
+        }}
+
+      </div>
+
+    </div>
+
+
+    <!-- Table -->
+
+    <div class="table-wrapper table-responsive">
+
+      <table class="table-stack table align-middle">
+
+        <thead>
+
+          <tr>
+
+            <th>
+              Enquiry No.
+            </th>
+
+            <th>
+              Division
+            </th>
+
+            <th>
+              Enquiry Date
+            </th>
+
+            <th>
+              Valid Up To
+            </th>
+
+            <th>
+              Suppliers
+            </th>
+
+            <th>
+              Status
+            </th>
+
+            <th class="action-column">
+              Action
+            </th>
+
+          </tr>
+
+        </thead>
+
+
+        <tbody>
+
+          <tr
+            *ngFor="let enquiry of enquiries"
+          >
+
+            <!-- Enquiry Number -->
+
+            <td data-label="Enquiry No." data-stack="title">
+
+              <div class="enquiry-number">
+
+                <div class="document-icon">
+
+                  <svg viewBox="0 0 24 24">
+
+                    <path
+                      d="M6 3h9l4 4v14H6z"
+                    ></path>
+
+                    <path
+                      d="M14 3v5h5"
+                    ></path>
+
+                    <path d="M9 13h6"></path>
+                    <path d="M9 17h6"></path>
+
+                  </svg>
+
+                </div>
+
+
+                <div>
+
+                  <strong>
+                    {{ enquiry.enquiry_number }}
+                  </strong>
+
+                  <span>
+                    ID: {{ enquiry.enquiry_id }}
+                  </span>
+
+                </div>
+
+              </div>
+
+            </td>
+
+
+            <!-- Division -->
+
+            <td data-label="Division">
+
+              <span class="division">
+
+                {{
+                  enquiry.division || '-'
+                }}
+
+              </span>
+
+            </td>
+
+
+            <!-- Enquiry Date -->
+
+            <td data-label="Enquiry Date">
+
+              <span class="date">
+
+                {{
+                  formatDate(
+                    enquiry.enquiry_date
+                  )
+                }}
+
+              </span>
+
+            </td>
+
+
+            <!-- Valid Up To -->
+
+            <td data-label="Valid Up To">
+
+              <span class="date">
+
+                {{
+                  formatDate(
+                    enquiry.valid_up_to
+                  )
+                }}
+
+              </span>
+
+            </td>
+
+
+            <!-- Supplier Count -->
+
+            <td data-label="Suppliers">
+
+              <div class="supplier-count">
+
+                <svg viewBox="0 0 24 24">
+
+                  <path
+                    d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"
+                  ></path>
+
+                  <circle
+                    cx="9"
+                    cy="7"
+                    r="4"
+                  ></circle>
+
+                  <path
+                    d="M22 21v-2a4 4 0 0 0-3-3.87"
+                  ></path>
+
+                  <path
+                    d="M16 3.13a4 4 0 0 1 0 7.75"
+                  ></path>
+
+                </svg>
+
+                <span>
+                  {{ enquiry.supplier_count || 0 }}
+                </span>
+
+              </div>
+
+            </td>
+
+
+            <!-- Status -->
+
+            <td data-label="Status">
+
+              <span
+                class="status-badge"
+                [ngClass]="
+                  getStatusClass(
+                    enquiry.status
+                  )
+                "
+              >
+
+                <span class="status-dot"></span>
+
+                {{
+                  enquiry.status || 'N/A'
+                }}
+
+              </span>
+
+            </td>
+
+
+            <!-- Action -->
+
+            <td class="action-column" data-label="Action" data-stack="actions">
+
+              <button
+                type="button"
+                class="compare-btn btn btn-sm"
+                (click)="
+                  openComparative(
+                    enquiry.enquiry_id
+                  )
+                "
+              >
+
+                <span>
+                  View Comparative
+                </span>
+
+                <svg
+                  viewBox="0 0 24 24"
+                >
+
+                  <path
+                    d="M5 12h14"
+                  ></path>
+
+                  <path
+                    d="M13 6l6 6-6 6"
+                  ></path>
+
+                </svg>
+
+              </button>
+
+            </td>
+
+          </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </div>
+
+  <!-- =====================================================
+       WORK ENQUIRY COMPARATIVE TABLE (MEETING LINKED)
+  ====================================================== -->
+
+  <div
+    class="table-card card border-0 shadow-sm rounded-3 overflow-hidden mt-4"
+    *ngIf="
+      !loading &&
+      workEnquiries.length > 0
+    "
+  >
+    <div class="table-header">
+      <div>
+        <h2>Work Enquiries (Committee Meetings)</h2>
+        <p>Select a work enquiry to inspect supplier quotations and net payable comparison.</p>
+      </div>
+      <div class="record-count">
+        {{ workEnquiries.length }}
+        {{ workEnquiries.length === 1 ? 'Work Enquiry' : 'Work Enquiries' }}
+      </div>
+    </div>
+
+    <div class="table-wrapper table-responsive">
+      <table class="table-stack table align-middle">
+        <thead>
+          <tr>
+            <th>Work Enquiry No.</th>
+            <th>Meeting</th>
+            <th>Division</th>
+            <th>Valid Up To</th>
+            <th>Responses</th>
+            <th>Status</th>
+            <th class="action-column">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let we of workEnquiries">
+            <td data-label="Work Enquiry No." data-stack="title">
+              <strong>{{ we.enquiry_number }}</strong>
+              <span class="d-block small text-muted">{{ we.meeting_number }}</span>
+            </td>
+            <td data-label="Meeting">{{ we.meeting_name }}</td>
+            <td data-label="Division">{{ we.division || '-' }}</td>
+            <td data-label="Valid Up To">{{ formatDate(we.valid_up_to) }}</td>
+            <td data-label="Responses">{{ we.submitted_suppliers || 0 }} / {{ we.total_suppliers || 0 }}</td>
+            <td data-label="Status">
+              <span class="status-badge" [ngClass]="getStatusClass(we.status)">
+                {{ we.status || 'N/A' }}
+              </span>
+            </td>
+            <td class="action-column" data-label="Action" data-stack="actions">
+              <button type="button" class="compare-btn btn btn-sm" (click)="openWorkComparative(we)">
+                <span>View Work Comparative</span>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>

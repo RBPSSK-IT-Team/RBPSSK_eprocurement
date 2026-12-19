@@ -1,0 +1,207 @@
+<div class="page-container">
+
+  <div class="detail-header">
+
+    <button type="button" class="back-button btn btn-sm btn-outline-secondary" (click)="back()">
+      <i class="bi bi-arrow-left"></i>
+      {{ fromSource === 'work-enquiries' ? 'Back to Work Enquiries' : 'Back to Meeting' }}
+    </button>
+
+    @if (data) {
+      <div class="detail-title-row">
+        <div>
+          <h1>Work Enquiry {{ data.workEnquiry.enquiryNumber }}</h1>
+          <p>
+            {{ data.workEnquiry.division || '-' }}
+            &middot; Enquiry date {{ formatDate(data.workEnquiry.enquiryDate) }}
+            &middot; Response deadline {{ formatDate(data.workEnquiry.responseDeadline) }}
+          </p>
+        </div>
+
+        <button
+          type="button"
+          class="btn btn-primary"
+          [disabled]="downloadingPdf"
+          (click)="downloadMeetingPdf()">
+          <i class="bi bi-file-earmark-pdf"></i>
+          {{ downloadingPdf ? 'Preparing PDF...' : 'Meeting Comparative PDF' }}
+        </button>
+      </div>
+    }
+  </div>
+
+  @if (errorMessage) {
+    <div class="alert alert-danger">{{ errorMessage }}</div>
+  }
+
+  @if (loading && !data) {
+    <div class="p-4 text-center text-muted">Loading work comparative...</div>
+  }
+
+  @if (data) {
+
+    <!-- summary -->
+    <div class="summary-strip">
+      <div><span class="label">Invited suppliers</span><strong>{{ data.summary.totalSuppliers }}</strong></div>
+      <div><span class="label">Quotations received</span><strong>{{ data.summary.submittedSuppliers }}</strong></div>
+      <div>
+        <span class="label">Expired quotations</span>
+        <strong [class.text-danger]="data.summary.expiredQuotations > 0">{{ data.summary.expiredQuotations }}</strong>
+      </div>
+    </div>
+
+    <!-- scope -->
+    <div class="content-card card border-0 shadow-sm rounded-3 mb-3">
+      <div class="card-header bg-white"><h2 class="h6 mb-0">Scope of Work</h2></div>
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead>
+            <tr>
+              <th class="serial-column">Sr.</th>
+              <th>Work Description</th>
+              <th class="unit-column">Unit</th>
+              <th class="qty-column text-end">Quantity</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of data.items; track item.serialNumber) {
+              <tr>
+                <td>{{ item.serialNumber }}</td>
+                <td>{{ item.workDescription }}</td>
+                <td>{{ item.unit || '-' }}</td>
+                <td class="text-end">{{ item.quantity ?? '-' }}</td>
+              </tr>
+            } @empty {
+              <tr><td colspan="4" class="text-center text-muted">No scope lines recorded.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- quotations -->
+    <div class="content-card card border-0 shadow-sm rounded-3">
+
+      <div class="card-header bg-white">
+        <h2 class="h6 mb-0">Supplier Quotations</h2>
+        <small class="text-muted">
+          One total amount per supplier. Discount applies to the total quoted amount only.
+        </small>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table align-middle mb-0 quote-table">
+          <thead>
+            <tr>
+              <th>Supplier</th>
+              <th class="text-end">Total Quoted (Gross)</th>
+              <th>Rate Valid Until</th>
+              <th>Discount</th>
+              <th class="text-end">Discount Amount</th>
+              <th class="text-end">Net Payable</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (supplier of data.suppliers; track supplier.supplierId) {
+
+              <tr [class.lowest-row]="supplier.isLowest && data.summary.submittedSuppliers > 1">
+
+                <td>
+                  <strong>{{ supplier.supplierName }}</strong>
+                  <div class="text-muted small">{{ supplier.supplierCode }}</div>
+                  @if (supplier.hasSubmitted && supplier.submittedAt) {
+                    <div class="text-muted small">Submitted: {{ formatDate(supplier.submittedAt) }}</div>
+                  }
+                  @if (supplier.isLowest && data.summary.submittedSuppliers > 1) {
+                    <span class="status-badge badge-valid">Lowest net</span>
+                  }
+                </td>
+
+                @if (!supplier.hasSubmitted) {
+
+                  <td colspan="5" class="text-muted">
+                    Quotation not submitted yet
+                    <span class="status-badge badge-pending ms-1">{{ supplier.responseStatus }}</span>
+                  </td>
+
+                } @else {
+
+                  <td class="text-end">{{ formatMoney(supplier.grossAmount) }}</td>
+
+                  <td>
+                    {{ formatDate(supplier.rateValidUntil) }}
+                    <span
+                      class="status-badge ms-1"
+                      [ngClass]="supplier.validityStatus === 'EXPIRED' ? 'badge-expired' : 'badge-valid'">
+                      {{ supplier.validityStatus === 'EXPIRED' ? 'Expired' : 'Valid' }}
+                    </span>
+                  </td>
+
+                  <td class="discount-cell">
+
+                    @if (supplier.discountSaved) {
+
+                      <div>{{ discountTypeLabel(supplier) }}</div>
+                      <strong>{{ discountValueLabel(supplier) }}</strong>
+                      <div class="text-muted small">Saved</div>
+
+                    } @else if (forms[supplier.supplierId]; as form) {
+
+                      <div class="d-flex gap-2 align-items-start">
+                        <select
+                          class="form-select form-select-sm type-select"
+                          [(ngModel)]="form.type"
+                          [disabled]="form.saving">
+                          <option value="PERCENTAGE">Percentage (%)</option>
+                          <option value="FIXED">Fixed Amount (₹)</option>
+                        </select>
+
+                        <input
+                          type="number"
+                          class="form-control form-control-sm value-input"
+                          min="0"
+                          step="0.01"
+                          placeholder="0"
+                          [(ngModel)]="form.value"
+                          [disabled]="form.saving">
+
+                        <button
+                          type="button"
+                          class="btn btn-sm btn-primary"
+                          [disabled]="form.saving"
+                          (click)="applyDiscount(supplier)">
+                          {{ form.saving ? 'Saving...' : 'Apply' }}
+                        </button>
+                      </div>
+
+                      @if (form.error) {
+                        <div class="text-danger small mt-1">{{ form.error }}</div>
+                      }
+                    }
+                  </td>
+
+                  <td class="text-end">{{ formatMoney(supplier.discountAmount) }}</td>
+
+                  <td class="text-end net-cell">{{ formatMoney(supplier.netAmount) }}</td>
+                }
+              </tr>
+
+              @if (supplier.hasSubmitted && supplier.remarks) {
+                <tr class="remarks-row">
+                  <td colspan="6" class="text-muted small">
+                    <strong>{{ supplier.supplierName }} remarks:</strong> {{ supplier.remarks }}
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="px-3 py-2 text-muted small">
+        Net Payable = Total Quoted − Discount Amount. All figures are calculated and stored by the server.
+      </div>
+    </div>
+  }
+
+</div>
