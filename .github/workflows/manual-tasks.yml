@@ -1,18 +1,25 @@
-name: Manual Tasks (EC2 & Build)
+name: Manual Tasks (EC2, Migrations & Build)
 
 on:
   workflow_dispatch:
     inputs:
       task:
-        description: 'Select task to run'
+        description: 'Select task or script to run'
         required: true
         type: choice
         default: 'deploy-backend'
         options:
           - deploy-backend
-          - seed-users
           - health-check
           - build-frontend
+          - seed-users
+          - run-vendor-migration
+          - run-002-migration
+          - run-003-migration
+          - run-004-migration
+          - run-005-migration
+          - backfill-vendor-self-registration
+          - audit-legacy-duplicates
 
 jobs:
   run-frontend-build:
@@ -47,19 +54,44 @@ jobs:
           key: ${{ secrets.EC2_SSH_KEY }}
           script: |
             set -e
-            cd ~/eprocurement
+            cd ~/eprocurement/procurement-backend
 
-            if [ "${{ inputs.task }}" = "deploy-backend" ]; then
-              git pull origin master
-              cd procurement-backend
-              npm ci --omit=dev
-              pm2 restart rajarambapu-procurement-api --update-env
-              curl -fsS http://127.0.0.1:8075/api/v1/health
-            elif [ "${{ inputs.task }}" = "seed-users" ]; then
-              cd procurement-backend
-              node seed-users.js
-            elif [ "${{ inputs.task }}" = "health-check" ]; then
-              curl -fsS http://127.0.0.1:8075/api/v1/health
-              echo ""
-              curl -fsS http://127.0.0.1:8075/api/v1/health/db
-            fi
+            case "${{ inputs.task }}" in
+              deploy-backend)
+                cd ~/eprocurement
+                git pull origin master
+                cd procurement-backend
+                npm ci --omit=dev
+                pm2 restart rajarambapu-procurement-api --update-env
+                curl -fsS http://127.0.0.1:8075/api/v1/health
+                ;;
+              health-check)
+                curl -fsS http://127.0.0.1:8075/api/v1/health
+                echo ""
+                curl -fsS http://127.0.0.1:8075/api/v1/health/db
+                ;;
+              seed-users)
+                node seed-users.js
+                ;;
+              run-vendor-migration)
+                node migrations/run-vendor-migration.js
+                ;;
+              run-002-migration)
+                node migrations/run-002-migration.js
+                ;;
+              run-003-migration)
+                node migrations/run-003-migration.js
+                ;;
+              run-004-migration)
+                node migrations/run-004-migration.js
+                ;;
+              run-005-migration)
+                node migrations/run-005-migration.js
+                ;;
+              backfill-vendor-self-registration)
+                node migrations/002_backfill_vendor_self_registration.js
+                ;;
+              audit-legacy-duplicates)
+                node migrations/audit-legacy-duplicates.js
+                ;;
+            esac
