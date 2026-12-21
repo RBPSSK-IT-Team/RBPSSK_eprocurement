@@ -1,0 +1,65 @@
+name: Manual Tasks (EC2 & Build)
+
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: 'Select task to run'
+        required: true
+        type: choice
+        default: 'deploy-backend'
+        options:
+          - deploy-backend
+          - seed-users
+          - health-check
+          - build-frontend
+
+jobs:
+  run-frontend-build:
+    if: ${{ inputs.task == 'build-frontend' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: procurement-frontend/package-lock.json
+
+      - name: Install and build Angular frontend
+        working-directory: procurement-frontend
+        run: |
+          npm ci
+          npm run build
+
+  run-ec2-task:
+    if: ${{ inputs.task != 'build-frontend' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run selected task on EC2 via SSH
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            set -e
+            cd ~/eprocurement
+
+            if [ "${{ inputs.task }}" = "deploy-backend" ]; then
+              git pull origin master
+              cd procurement-backend
+              npm ci --omit=dev
+              pm2 restart rajarambapu-procurement-api --update-env
+              curl -fsS http://127.0.0.1:8075/api/v1/health
+            elif [ "${{ inputs.task }}" = "seed-users" ]; then
+              cd procurement-backend
+              node seed-users.js
+            elif [ "${{ inputs.task }}" = "health-check" ]; then
+              curl -fsS http://127.0.0.1:8075/api/v1/health
+              echo ""
+              curl -fsS http://127.0.0.1:8075/api/v1/health/db
+            fi
