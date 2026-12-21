@@ -13,6 +13,7 @@ on:
           - health-check
           - build-frontend
           - seed-users
+          - run-all-migrations
           - run-vendor-migration
           - run-002-migration
           - run-003-migration
@@ -46,7 +47,7 @@ jobs:
     if: ${{ inputs.task != 'build-frontend' }}
     runs-on: ubuntu-latest
     steps:
-      - name: Run selected task on EC2 via SSH
+      - name: Run selected script on EC2 via SSH
         uses: appleboy/ssh-action@v1.2.0
         with:
           host: ${{ secrets.EC2_HOST }}
@@ -54,44 +55,40 @@ jobs:
           key: ${{ secrets.EC2_SSH_KEY }}
           script: |
             set -e
-            cd ~/eprocurement/procurement-backend
+            cd ~/eprocurement
 
             case "${{ inputs.task }}" in
               deploy-backend)
-                cd ~/eprocurement
-                git pull origin master
-                cd procurement-backend
-                npm ci --omit=dev
-                pm2 restart rajarambapu-procurement-api --update-env
-                curl -fsS http://127.0.0.1:8075/api/v1/health
+                bash scripts/deploy-backend.sh
                 ;;
               health-check)
-                curl -fsS http://127.0.0.1:8075/api/v1/health
-                echo ""
-                curl -fsS http://127.0.0.1:8075/api/v1/health/db
+                node scripts/health-check.js
+                ;;
+              run-all-migrations)
+                bash scripts/run-migrations.sh
                 ;;
               seed-users)
-                node seed-users.js
+                cd procurement-backend && node seed-users.js
                 ;;
               run-vendor-migration)
-                node migrations/run-vendor-migration.js
+                cd procurement-backend && node migrations/run-vendor-migration.js
                 ;;
               run-002-migration)
-                node migrations/run-002-migration.js
+                cd procurement-backend && node migrations/run-002-migration.js
                 ;;
               run-003-migration)
-                node migrations/run-003-migration.js
+                cd procurement-backend && node migrations/run-003-migration.js
                 ;;
               run-004-migration)
-                node migrations/run-004-migration.js
+                cd procurement-backend && node migrations/run-004-migration.js
                 ;;
               run-005-migration)
-                node migrations/run-005-migration.js
+                cd procurement-backend && node migrations/run-005-migration.js
                 ;;
               backfill-vendor-self-registration)
-                node migrations/002_backfill_vendor_self_registration.js
+                cd procurement-backend && node migrations/002_backfill_vendor_self_registration.js
                 ;;
               audit-legacy-duplicates)
-                node migrations/audit-legacy-duplicates.js
+                cd procurement-backend && node migrations/audit-legacy-duplicates.js
                 ;;
             esac
