@@ -1,4 +1,4 @@
 export const environment = {
   production: true,
-  apiBaseUrl: '/api/v1'
+  apiBaseUrl: 'https://d2cpitcf9lsv64.cloudfront.net/api/v1'
 };
